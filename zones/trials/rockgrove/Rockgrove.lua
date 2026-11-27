@@ -320,9 +320,11 @@ end
 ---------------------------------------------------------------------
 -- Abom spoofing
 ---------------------------------------------------------------------
+local ABOM_SUMMONED_ID = 150030
 local trackedAboms = {} -- {unitId = index}
 local lastAbomEvents = {} -- {unitId = timeMs}
 local numAboms = 0
+
 local ABOM_MAX_HP = {
     [123882576] = 7044070, -- HM
     [65201356] = 3234192, -- vet
@@ -333,49 +335,26 @@ local function GetAbomMaxHp()
     return ABOM_MAX_HP[maxHp] or 100
 end
 
-local ABOM_SUMMONED_ID = 150030
-local function OnAbomSummoned(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
-    numAboms = numAboms + 1
-    Crutch.TrackUnitForSpoofing(targetUnitId, "Abomination " .. numAboms, "boss" .. (numAboms + 1), GetAbomMaxHp())
-    trackedAboms[targetUnitId] = numAboms + 1
-    Crutch.BossHealthBar.CountDownExtraInfoDuration(numAboms + 1, 0)
-    Crutch.dbgOther("abom " .. numAboms .. " summoned " .. targetUnitId)
-end
-
-local function UntrackAbom(targetUnitId)
-    if (trackedAboms[targetUnitId]) then
-        Crutch.UntrackUnitForSpoofing(targetUnitId)
-        Crutch.BossHealthBar.StopExtraInfoCount(trackedAboms[targetUnitId])
-        Crutch.dbgOther("abom " .. trackedAboms[targetUnitId] .. " died " .. targetUnitId)
-        trackedAboms[targetUnitId] = nil
-    end
-end
-
-local function OnUnitDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
-    UntrackAbom(targetUnitId)
-end
-
-local function UntrackAllAboms()
-    for unitId, _ in pairs(trackedAboms) do
-        Crutch.UntrackUnitForSpoofing(unitId)
-        trackedAboms[unitId] = nil
-    end
-end
-
--- TODO: 19.416, 21.471, 20.681
-local function OnAbomSlam(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
-    if (not trackedAboms[targetUnitId]) then
-        Crutch.dbgOther("|cFF0000not an abom? " .. targetUnitId)
-        return
-    end
-
-    Crutch.BossHealthBar.CountDownExtraInfoDuration(trackedAboms[targetUnitId], 19400)
-end
-
 -- If no relevant combat events have been received for an abom id for X seconds, treat it as abom died
 local function OnAbomCombatEvent(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
     if (trackedAboms[targetUnitId]) then
         lastAbomEvents[targetUnitId] = GetGameTimeMilliseconds()
+    end
+end
+
+local function UntrackAbom(targetUnitId)
+    Crutch.UntrackUnitForSpoofing(targetUnitId)
+    if (trackedAboms[targetUnitId]) then
+        Crutch.BossHealthBar.StopExtraInfoCount(trackedAboms[targetUnitId])
+        Crutch.dbgOther("abom " .. trackedAboms[targetUnitId] .. " died " .. targetUnitId)
+    end
+    trackedAboms[targetUnitId] = nil
+    lastAbomEvents[targetUnitId] = nil
+end
+
+local function MaybeStopUpdatingAboms()
+    if (not next(lastAbomEvents)) then
+        EVENT_MANAGER:UnregisterForUpdate("CrutchAlertsAbomUpdate")
     end
 end
 
@@ -388,6 +367,38 @@ local function UpdateAboms()
             UntrackAbom(unitId)
         end
     end
+    MaybeStopUpdatingAboms()
+end
+
+local function OnAbomSummoned(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    numAboms = numAboms + 1
+    Crutch.TrackUnitForSpoofing(targetUnitId, "Abomination " .. numAboms, "boss" .. (numAboms + 1), GetAbomMaxHp())
+    trackedAboms[targetUnitId] = numAboms + 1
+    lastAbomEvents[targetUnitId] = GetGameTimeMilliseconds()
+    Crutch.BossHealthBar.CountDownExtraInfoDuration(numAboms + 1, 0)
+    Crutch.dbgOther("abom " .. numAboms .. " summoned " .. targetUnitId)
+    EVENT_MANAGER:RegisterForUpdate("CrutchAlertsAbomUpdate", 5000, UpdateAboms)
+end
+
+local function OnUnitDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    UntrackAbom(targetUnitId)
+end
+
+local function UntrackAllAboms()
+    for unitId, _ in pairs(trackedAboms) do
+        UntrackAbom(unitId)
+    end
+    ZO_ClearTable(lastAbomEvents)
+end
+
+-- TODO: 19.416, 21.471, 20.681
+local function OnAbomSlam(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    if (not trackedAboms[targetUnitId]) then
+        Crutch.dbgOther("|cFF0000not an abom? " .. targetUnitId)
+        return
+    end
+
+    Crutch.BossHealthBar.CountDownExtraInfoDuration(trackedAboms[targetUnitId], 19400)
 end
 
 
