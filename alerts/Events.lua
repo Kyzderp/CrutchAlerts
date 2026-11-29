@@ -439,14 +439,10 @@ end
 
 -- EVENT_COMBAT_EVENT (number eventCode, number ActionResult result, boolean isError, string abilityName, number abilityGraphic, number ActionSlotType abilityActionSlotType, string sourceName, number CombatUnitType sourceType, string targetName, number CombatUnitType targetType, number hitValue, number CombatMechanicType powerType, number DamageType damageType, boolean log, number sourceUnitId, number targetUnitId, number abilityId, number overflow)
 local function OnStackCombat(_, result, _, _, _, _, _, _, targetName, _, stackCount, _, _, _, _, targetUnitId, abilityId)
-    if (result ~= ACTION_RESULT_EFFECT_GAINED and result ~= ACTION_RESULT_EFFECT_FADED) then
-        return
-    end
-    local stacks = result == ACTION_RESULT_EFFECT_FADED and 0 or stackCount
     Crutch.dbgSpam(string.format("|ca182ff%s(%d) has %d stacks of %s(%d)|r",
         targetName,
         targetUnitId,
-        stacks,
+        stackCount,
         FormatAbilityName(abilityId),
         abilityId))
 end

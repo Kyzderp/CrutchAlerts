@@ -13,7 +13,7 @@
 ## APIVersion: 101051 101052
 
 ## PCDependsOn: LibAddonMenu-2.0>=43
-## ConsoleDependsOn: LibHarvensAddonSettings>=20108
+## ConsoleDependsOn: LibHarvensAddonSettings>=20201
 ## OptionalDependsOn: OdySupportIcons LibFilteredChatPanel LibGroupBroadcast>=91 LibCustomIcons
 
 ## SavedVariables: CrutchAlertsSavedVariables CrutchAlertsInstallationWide ACACUC_CrutchAlerts

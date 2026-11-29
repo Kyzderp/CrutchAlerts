@@ -379,6 +379,17 @@ function Crutch.CreateConsoleContentSettingsMenu()
         },
         {
             type = LibHarvensAddonSettings.ST_CHECKBOX,
+            label = "Show Crashing Wave telegraphs",
+            tooltip = "Draws big ugly rectangles approximating where Crashing Wave targeted on players (usually tanks) will hit, since the ones that follow players only have watery effects and are not highlighted by base-game telegraphs",
+            default = false,
+            getFunction = function() return Crutch.savedOptions.dreadsailreef.telegraphCrashingWave end,
+            setFunction = function(value)
+                Crutch.savedOptions.dreadsailreef.telegraphCrashingWave = value
+                Crutch.OnPlayerActivated()
+            end,
+        },
+        {
+            type = LibHarvensAddonSettings.ST_CHECKBOX,
             label = "Play sound for Lure of the Sea",
             tooltip = "Plays a sound when an Enthralling Matron (siren) starts casting the charm on you",
             default = true,

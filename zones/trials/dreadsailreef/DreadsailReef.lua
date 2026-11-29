@@ -374,8 +374,9 @@ local function RemoveCrashingWaveRect(unitTag)
 end
 
 local function DrawCrashingWaveRect(unitTag)
+    RemoveCrashingWaveRect(unitTag)
     local x1, y1, z1, x2, y2, z2 = GetRectPoints(unitTag)
-    local key = Crutch.Drawing.CreateLine(x1, y1, z1, x2, y2, z2, 16, {1, 0, 0, 0.2}, true, nil, function()
+    local key = Crutch.Drawing.CreateLine(x1, y1, z1, x2, y2, z2, 16, {1, 0, 0, 0.2}, false, nil, function()
         local x1, y1, z1, x2, y2, z2 = GetRectPoints(unitTag)
         return x1, y1, z1, x2, y2, z2
     end)
@@ -502,7 +503,8 @@ local function CleanUp()
     Crutch.InfoPanel.StopCount(PANEL_WINTER_STORM_INDEX)
     Crutch.InfoPanel.StopCount(PANEL_SIREN_INDEX)
 
-    for unitTag, _ in pairs(crashingKeys) do
+    for i = 1, MAX_GROUP_SIZE_THRESHOLD do
+        local unitTag = "group" .. i
         RemoveCrashingWaveRect(unitTag)
         crashingKeys[unitTag] = nil
     end
