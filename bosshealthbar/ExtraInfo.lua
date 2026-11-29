@@ -8,6 +8,7 @@ local function SetExtraInfo(index, text)
     infoLabel:SetText(text)
     infoLabel:SetHidden(false)
 end
+BHB.SetExtraInfo = SetExtraInfo
 
 local function RemoveExtraInfo(index)
     local statusBar = CrutchAlertsBossHealthBarContainer:GetNamedChild("Bar" .. index)
@@ -15,6 +16,7 @@ local function RemoveExtraInfo(index)
     local infoLabel = statusBar:GetNamedChild("ExtraInfo")
     infoLabel:SetHidden(true)
 end
+BHB.RemoveExtraInfo = RemoveExtraInfo
 
 
 ---------------------------------------------------------------------
@@ -49,6 +51,28 @@ function BHB.CountDownExtraInfoDuration(index, durationMs)
 end
 -- /script CrutchAlerts.BossHealthBar.CountDownExtraInfoDuration(1, 20000)
 
+
+---------------------------------------------------------------------
+-- Up
+---------------------------------------------------------------------
+local function DecorateTimerCountUp(timer)
+    return string.format("%.0fs", timer / 1000)
+end
+
+local function CountUp(index, startTime)
+    startTime = startTime or GetGameTimeMilliseconds()
+    Crutch.RegisterUpdateListener("BHBExtraInfo" .. index, function()
+        local timer = GetGameTimeMilliseconds() - startTime
+        local text = DecorateTimerCountUp(timer)
+        SetExtraInfo(index, text)
+    end)
+end
+BHB.CountUpExtraInfo = CountUp
+
+
+---------------------------------------------------------------------
+-- Stop
+---------------------------------------------------------------------
 function BHB.StopExtraInfoCount(index)
     Crutch.UnregisterUpdateListener("BHBExtraInfo" .. index)
     RemoveExtraInfo(index)

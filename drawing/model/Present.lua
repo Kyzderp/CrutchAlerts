@@ -201,9 +201,7 @@ local function PlacePresents()
     activePrefix = prefix
 
     for i = 1, #coords / 3 do
-        if (IsCompleted(zoneId, i)) then
-            Crutch.dbgOther("skipping " .. i .. " since it has already been found")
-        else
+        if (not IsCompleted(zoneId, i)) then
             local baseIndex = (i - 1) * 3
             local x = tonumber(coords[baseIndex + 1])
             local y = tonumber(coords[baseIndex + 2])

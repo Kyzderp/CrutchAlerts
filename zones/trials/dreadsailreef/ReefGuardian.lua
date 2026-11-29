@@ -49,10 +49,12 @@ local function OnReefHealth(_, unitTag, _, _, powerValue, powerMax)
         SetReefLine(bossIndex, zo_strformat(" - can run in <<1>><<2>>%",
             (remaining == 0) and "|cFF8C00" or "",
             remaining))
+        -- Crutch.BossHealthBar.SetExtraInfo(bossIndex, (remaining == 0) and "|cFF8C00|t90%:90%:esoui/art/miscellaneous/gamepad/gp_icon_new.dds:inheritcolor|t" or (remaining .. "%"))
     elseif (not lastHeartburns[bossIndex]) then
         -- If it hasn't run before, just set it to 0% once it's under so we don't have to keep track
         -- of the first time it went below 80
         SetReefLine(bossIndex, " - can run in |cFF8C000%")
+        -- Crutch.BossHealthBar.SetExtraInfo(bossIndex, "|cFF8C00|t90%:90%:esoui/art/miscellaneous/gamepad/gp_icon_new.dds:inheritcolor|t")
     end
 end
 
@@ -67,6 +69,7 @@ local function OnHeartburnGained(_, _, _, _, _, _, _, _, _, _, hitValue, _, _, _
 
     Crutch.dbgOther(bossIndex .. " heartburn gained")
     Crutch.InfoPanel.CountDownDuration(PANEL_REEF_INDEX_OFFSET + bossIndex, GetReefPrefix(bossIndex) .. " - ", hitValue, REEF_SCALE)
+    Crutch.BossHealthBar.CountDownExtraInfoDuration(bossIndex, hitValue)
     lastHeartburns[bossIndex] = GetGameTimeMilliseconds()
 end
 
@@ -81,9 +84,11 @@ local function OnHeartburnFaded(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, tar
 
     Crutch.dbgOther(bossIndex .. " heartburn faded")
     Crutch.InfoPanel.StopCount(PANEL_REEF_INDEX_OFFSET + bossIndex)
+    Crutch.BossHealthBar.StopExtraInfoCount(bossIndex)
     local lastTime = lastHeartburns[bossIndex]
     if (not lastTime) then return end -- could possibly happen after wipe
-    Crutch.InfoPanel.CountDownToTargetTime(PANEL_REEF_INDEX_OFFSET + bossIndex, GetReefPrefix(bossIndex) .. " - can run in ", lastTime + 57400, REEF_SCALE)-- TODO
+    Crutch.InfoPanel.CountDownToTargetTime(PANEL_REEF_INDEX_OFFSET + bossIndex, GetReefPrefix(bossIndex) .. " - can run in ", lastTime + 57400, REEF_SCALE) -- TODO
+    Crutch.BossHealthBar.CountUpExtraInfo(bossIndex)
 end
 
 -- Unit ID caching
@@ -130,6 +135,7 @@ local function CleanUp()
 
     for i = 1, 5 do
         Crutch.InfoPanel.StopCount(PANEL_REEF_INDEX_OFFSET + i)
+        Crutch.BossHealthBar.StopExtraInfoCount(i)
     end
     ZO_ClearTable(bossUnitIds)
     ZO_ClearTable(lastHeartburns)
