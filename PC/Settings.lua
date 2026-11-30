@@ -2460,9 +2460,12 @@ function Crutch:CreateSettingsMenu()
                     setFunc = function(value)
                         if (value == "None") then
                             Crutch.savedOptions.osseincage.showTwinsIcons = false
+                            Crutch.savedOptions.osseincage.useAOCHIcons = false
                         elseif (value == "Asquart's OC Helper") then
+                            Crutch.savedOptions.osseincage.showTwinsIcons = true
                             Crutch.savedOptions.osseincage.useAOCHIcons = true
                         else
+                            Crutch.savedOptions.osseincage.showTwinsIcons = true
                             Crutch.savedOptions.osseincage.useAOCHIcons = false
                         end
                         Crutch.OnPlayerActivated()
