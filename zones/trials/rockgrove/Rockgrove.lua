@@ -404,6 +404,19 @@ end
 
 ---------------------------------------------------------------------
 ---------------------------------------------------------------------
+local RAY_OF_HOPE_ID = 153561
+local function OnRayOfHope(_, result, _, _, _, _, _, _, _, _, hitValue, _, _, _, sourceUnitId, targetUnitId)
+    if (result == ACTION_RESULT_EFFECT_GAINED) then
+        Crutch.DisplayNotification(RAY_OF_HOPE_ID, zo_strformat("<<1>>", GetAbilityName(RAY_OF_HOPE_ID)), 10000, sourceUnitId, 0, 0, targetUnitId, 0, 0, 0, false)
+    elseif (result == ACTION_RESULT_EFFECT_FADED) then
+        Crutch.InterruptAbility(RAY_OF_HOPE_ID, true)
+    end
+    -- TODO: remove it if going into portal probably, doesn't get the fade
+end
+
+
+---------------------------------------------------------------------
+---------------------------------------------------------------------
 local function CleanUp()
     Crutch.InfoPanel.StopCount(RG.PANEL_CURSED_GROUND_INDEX)
     Crutch.InfoPanel.StopCount(RG.PANEL_SCYTHE_INDEX)
@@ -466,6 +479,11 @@ function Crutch.RegisterRockgrove()
         Crutch.RegisterForCombatEvent("AbomSlam", OnAbomSlam, ACTION_RESULT_BEGIN, 149922)
         Crutch.RegisterForCombatEvent("AbomCombat", OnAbomCombatEvent, nil, nil, nil, COMBAT_UNIT_TYPE_NONE)
     end
+
+    -- Synergy
+    if (Crutch.savedOptions.experimental) then
+        Crutch.RegisterForCombatEvent("RayOfHope", OnRayOfHope, nil, RAY_OF_HOPE_ID)
+    end
 end
 
 function Crutch.UnregisterRockgrove()
@@ -493,6 +511,7 @@ function Crutch.UnregisterRockgrove()
     Crutch.UnregisterForCombatEvent("AbomDied")
     Crutch.UnregisterForCombatEvent("AbomSlam")
     Crutch.UnregisterForCombatEvent("AbomCombat")
+    Crutch.UnregisterForCombatEvent("RayOfHope")
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Rockgrove")
 end

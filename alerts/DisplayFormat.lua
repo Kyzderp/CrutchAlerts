@@ -152,6 +152,7 @@ Crutch.format = {
     [157466] = 30800, -- Soul Remnant
     [153517] = 1110, -- CW
     [153518] = 1210, -- CCW
+    [153561] = 1910, -- Ray of Hope
 
 -- Sanctum Ophidia
     [ 56857] = 200, -- Emerald Eclipse (The Serpent)
