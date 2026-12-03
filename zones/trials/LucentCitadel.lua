@@ -107,9 +107,9 @@ local function OnWeakeningCharge(_, changeType, _, _, unitTag, beginTime, endTim
 
     -- Faded
     elseif (changeType == EFFECT_RESULT_FADED) then
-        if (Crutch.savedOptions.general.showRaidDiag) then
-            Crutch.msg(zo_strformat("<<1>> is no longer weakened", atName))
-        end
+        -- if (Crutch.savedOptions.general.showRaidDiag) then
+        --     Crutch.msg(zo_strformat("<<1>> is no longer weakened", atName))
+        -- end
 
         Crutch.Interrupted(fakeSourceUnitId)
     end
