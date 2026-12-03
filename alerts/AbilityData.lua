@@ -148,13 +148,6 @@ Crutch.uninterruptible = {
     [170409] = true, -- Cinder Shot (DSR)
 }
 
----------------------------------------------------------------------
--- Allow certain abilities (cast on other players) to be interrupted when the effect fades from them (this doesn't work :skull:)
-Crutch.fadedInterrupt = {
-    [236381] = true, -- True Shot (Coldharbour Sinewshot)
-    -- [236383] = true, -- True Shot (Coldharbour Sinewshot) (the effect?)
-    [184802] = true, -- True Shot (Contramagis Archer) -- TODO: this is the cast, not the effect. need to log
-}
 
 ---------------------------------------------------------------------
 -- Needs testing
