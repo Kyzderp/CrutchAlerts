@@ -95,7 +95,11 @@ local function OnPortalSummoned(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
 
     local alertText = PORTAL_DISPLAY_CHOICES[Crutch.savedOptions.rockgrove.portalDirectionText][abilityId]
     if (alertText) then
-        Crutch.DisplayNotification(abilityId, alertText, 5000, 0, "", 0, 0, "", 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(abilityId, alertText, 5000)
+        else
+            Crutch.DisplayNotification(abilityId, alertText, 5000, 0, "", 0, 0, "", 0, 0, false)
+        end
     end
 
     if (Crutch.savedOptions.rockgrove.panel.showPortalDirection) then

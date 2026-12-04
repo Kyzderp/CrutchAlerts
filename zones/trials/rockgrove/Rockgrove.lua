@@ -278,7 +278,11 @@ local function OnBleeding(_, changeType, _, _, unitTag, beginTime, endTime)
         or atName == GetUnitDisplayName("player")
         or GetSelectedLFGRole() == LFG_ROLE_HEAL) then
         local label = zo_strformat("|cfff1ab<<C:1>>|cAAAAAA on <<2>>|r", GetAbilityName(153179), atName)
-        Crutch.DisplayNotification(153179, label, (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(153179, label, (endTime - beginTime) * 1000)
+        else
+            Crutch.DisplayNotification(153179, label, (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        end
     end
 end
 
@@ -405,11 +409,19 @@ end
 ---------------------------------------------------------------------
 ---------------------------------------------------------------------
 local RAY_OF_HOPE_ID = 153561
-local function OnRayOfHope(_, result, _, _, _, _, _, _, _, _, hitValue, _, _, _, sourceUnitId, targetUnitId)
+local function OnRayOfHope(_, result, _, _, _, _, sourceName, sourceType, targetName, targetType, hitValue, _, _, _, sourceUnitId, targetUnitId, abilityId)
     if (result == ACTION_RESULT_EFFECT_GAINED) then
-        Crutch.DisplayNotification(RAY_OF_HOPE_ID, zo_strformat("<<1>>", GetAbilityName(RAY_OF_HOPE_ID)), 10000, sourceUnitId, 0, 0, targetUnitId, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(RAY_OF_HOPE_ID, Crutch.FormatAbilityName(RAY_OF_HOPE_ID), 10000, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false)
+        else
+            Crutch.DisplayNotification(RAY_OF_HOPE_ID, zo_strformat("<<1>>", GetAbilityName(RAY_OF_HOPE_ID)), 10000, sourceUnitId, 0, 0, targetUnitId, 0, 0, 0, false)
+        end
     elseif (result == ACTION_RESULT_EFFECT_FADED) then
-        Crutch.InterruptAbility(RAY_OF_HOPE_ID, true)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.InterruptAbility(RAY_OF_HOPE_ID, true)
+        else
+            Crutch.InterruptAbility(RAY_OF_HOPE_ID, true)
+        end
     end
     -- TODO: remove it if going into portal probably, doesn't get the fade
 end

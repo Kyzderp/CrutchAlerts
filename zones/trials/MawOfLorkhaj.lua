@@ -365,7 +365,11 @@ end
 -- Rakkhat
 ---------------------------------------------------------------------
 local function OnVoidShackleDamage()
-    Crutch.DisplayNotification(75507, "|c6a00ffTETHERED!|r", 1100, 0, 0, 0, 0, 0, 0, 0, false)
+    if (Crutch.useCoreV2) then
+        Crutch.Core.DisplayGenericAlert(75507, "|c6a00ffTETHERED!|r", 1100)
+    else
+        Crutch.DisplayNotification(75507, "|c6a00ffTETHERED!|r", 1100, 0, 0, 0, 0, 0, 0, 0, false)
+    end
 end
 
 local function RegisterRakkhat()

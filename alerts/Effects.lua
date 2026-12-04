@@ -209,7 +209,7 @@ local function GetGroupTagNumberForDisplayName(displayName)
     end
 end
 
-local function OnEffectChanged(changeType, unitTag, beginTime, endTime, abilityId, abilityData)
+local function OnEffectChanged(changeType, unitTag, unitId, beginTime, endTime, abilityId, abilityData)
     local atName = GetUnitDisplayName(unitTag)
     local tagId
     if (unitTag == "player") then
@@ -230,7 +230,11 @@ local function OnEffectChanged(changeType, unitTag, beginTime, endTime, abilityI
     -- Effect gained, add a fake alert
     if (changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED) then
         local label = zo_strformat(abilityData.format, GetAbilityName(abilityId), atName)
-        Crutch.DisplayNotification(abilityId, label, abilityData.duration or (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayEffectAlert(unitTag, abilityId, label, abilityData.duration or (endTime - beginTime) * 1000, unitId)
+        else
+            Crutch.DisplayNotification(abilityId, label, abilityData.duration or (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        end
 
         if (abilityData.gainedCallback) then
             abilityData.gainedCallback(atName)
@@ -238,7 +242,12 @@ local function OnEffectChanged(changeType, unitTag, beginTime, endTime, abilityI
 
     -- Effect faded, "interrupt" the alert
     elseif (changeType == EFFECT_RESULT_FADED) then
-        local expiredTimer = Crutch.Interrupted(fakeSourceUnitId)
+        local expiredTimer
+        if (Crutch.useCoreV2) then
+            expiredTimer = Crutch.Core.InterruptEffect(unitTag, abilityId, true)
+        else
+            expiredTimer = Crutch.Interrupted(fakeSourceUnitId)
+        end
 
         if (abilityData.fadedCallback) then
             abilityData.fadedCallback(atName, expiredTimer)
@@ -265,7 +274,7 @@ function Crutch.RegisterEffects(zoneId)
         local settingsData = abilityData.settings
         if (type(abilityId) == "number" and Crutch.savedOptions[zoneData.settingsSubcategory][settingsData.name]) then
             -- EVENT_EFFECT_CHANGED (number eventCode, MsgEffectResult changeType, number effectSlot, string effectName, string unitTag, number beginTime, number endTime, number stackCount, string iconName, string buffType, BuffEffectType effectType, AbilityType abilityType, StatusEffectType statusEffectType, string unitName, number unitId, number abilityId, CombatUnitType sourceType)
-            local function EffectCallback(_, changeType, _, _, unitTag, beginTime, endTime)
+            local function EffectCallback(_, changeType, _, _, unitTag, beginTime, endTime, _, _, _, _, _, _, _, unitId)
                 if (abilityData.filters and abilityData.filters.filterFunction) then
                     if (not abilityData.filters.filterFunction()) then
                         return
@@ -282,7 +291,7 @@ function Crutch.RegisterEffects(zoneId)
                     beginTime,
                     endTime))
 
-                OnEffectChanged(changeType, unitTag, beginTime, endTime, abilityId, abilityData)
+                OnEffectChanged(changeType, unitTag, unitId, beginTime, endTime, abilityId, abilityData)
             end
 
             -- Register event

@@ -178,7 +178,11 @@ local function OnCombatEventAll(_, result, isError, abilityName, _, _, sourceNam
 
     -- Actual display
     if (Crutch.savedOptions.general.showGeneralAlerts) then
-        Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, FormatAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
+        else
+            Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        end
     end
 end
 
@@ -285,7 +289,11 @@ local function OnInterrupted(_, result, isError, abilityName, _, _, sourceName, 
             resultString))
     end
 
-    Crutch.Interrupted(targetUnitId)
+    if (Crutch.useCoreV2) then
+        Crutch.Core.InterruptSource(targetUnitId, true)
+    else
+        Crutch.Interrupted(targetUnitId)
+    end
 end
 
 function Crutch.RegisterInterrupts()
@@ -297,11 +305,6 @@ function Crutch.RegisterInterrupts()
         EVENT_MANAGER:AddFilterForEvent(Crutch.name .. name, EVENT_COMBAT_EVENT, REGISTER_FILTER_TARGET_COMBAT_UNIT_TYPE, COMBAT_UNIT_TYPE_NONE) -- interrupted enemies only
         EVENT_MANAGER:AddFilterForEvent(Crutch.name .. name, EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, result)
     end
-
-    -- Interrupt Seeking Spheres (Tho'at Shard) -- TODO: stop putting code everywhere ffs
-    EVENT_MANAGER:RegisterForEvent(Crutch.name .. "SeekingSpheresFaded", EVENT_COMBAT_EVENT, function() Crutch.InterruptAbility(192517) end) -- TODO: this probably removes all of them
-    EVENT_MANAGER:AddFilterForEvent(Crutch.name .. "SeekingSpheresFaded", EVENT_COMBAT_EVENT, REGISTER_FILTER_COMBAT_RESULT, ACTION_RESULT_EFFECT_FADED)
-    EVENT_MANAGER:AddFilterForEvent(Crutch.name .. "SeekingSpheresFaded", EVENT_COMBAT_EVENT, REGISTER_FILTER_ABILITY_ID, 192517)
 
     Crutch.registered.interrupts = true
 end
@@ -510,7 +513,11 @@ local function OnCombatEventOthers(_, result, isError, abilityName, _, _, source
     end
 
     if (Crutch.savedOptions.general.showGeneralAlerts) then
-        Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false) -- TODO: preventOverwrite?
+        else
+            Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        end
     end
 end
 

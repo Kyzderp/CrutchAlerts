@@ -110,6 +110,7 @@ damageable/Damageable.lua
 
 alerts/AbilityData.lua
 alerts/Core.lua
+alerts/CoreV2.lua
 alerts/DisplayFormat.lua
 alerts/Effects.lua
 alerts/Events.lua

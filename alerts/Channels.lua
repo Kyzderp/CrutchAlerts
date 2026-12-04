@@ -33,7 +33,11 @@ local function OnChannel(_, result, isError, abilityName, _, _, sourceName, sour
     -- Remove the timer if channel gets interrupted
     if (result == ACTION_RESULT_EFFECT_FADED) then
         Crutch.dbgSpam("channel faded (combat)")
-        Crutch.Interrupted(targetUnitId, true)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.InterruptChannel(abilityId, true)
+        else
+            Crutch.Interrupted(targetUnitId, true)
+        end
         return
     end
 
@@ -68,7 +72,11 @@ local function OnChannel(_, result, isError, abilityName, _, _, sourceName, sour
     -- End debug
 
     if (result == ACTION_RESULT_BEGIN) then
-        Crutch.DisplayNotification(abilityId, GetAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayChannelAlert(abilityId, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        else
+            Crutch.DisplayNotification(abilityId, GetAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
+        end
     end
 end
 
@@ -78,7 +86,11 @@ local function OnChannelFaded(_, changeType, _, _, _, _, _, _, _, _, _, _, _, _,
 
     -- Remove the timer if beam gets interrupted
     Crutch.dbgSpam("channel faded (effect)")
-    Crutch.InterruptAbility(abilityId)
+    if (Crutch.useCoreV2) then
+        Crutch.Core.InterruptChannel(abilityId, true)
+    else
+        Crutch.InterruptAbility(abilityId)
+    end
 end
 
 

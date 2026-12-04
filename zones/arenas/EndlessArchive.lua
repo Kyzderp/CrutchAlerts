@@ -223,6 +223,20 @@ local function OnPuzzleSolution(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, 
     end
 end
 
+
+---------------------------------------------------------------------
+-- Boogers interrupt/die
+---------------------------------------------------------------------
+local SEEKING_SPHERES_ID = 192517
+local function OnSeekingSpheresFaded()
+    if (Crutch.useCoreV2) then
+        Crutch.Core.InterruptAbility(SEEKING_SPHERES_ID, true)
+    else
+        Crutch.InterruptAbility(SEEKING_SPHERES_ID)
+    end
+end
+
+
 ---------------------------------------------------------------------
 -- Register/Unregister
 ---------------------------------------------------------------------
@@ -245,6 +259,9 @@ function Crutch.RegisterEndlessArchive()
         Crutch.RegisterForCombatEvent("Puzzle", OnPuzzleSolution, ACTION_RESULT_EFFECT_GAINED_DURATION)
     end
 
+    -- Interrupt Seeking Spheres (Tho'at Shard)
+    Crutch.RegisterForCombatEvent("SeekingSpheresFaded", OnSeekingSpheresFaded, ACTION_RESULT_EFFECT_FADED, SEEKING_SPHERES_ID)
+
     Crutch.dbgOther("|c88FFFF[CT]|r Registered Endless Archive")
 end
 
@@ -254,6 +271,7 @@ function Crutch.UnregisterEndlessArchive()
     EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EAReticle", EVENT_RETICLE_TARGET_CHANGED)
     Crutch.UnregisterForCombatEvent("IAElixir")
     Crutch.UnregisterForCombatEvent("Puzzle")
+    Crutch.UnregisterForCombatEvent("SeekingSpheresFaded")
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Endless Archive")
 end

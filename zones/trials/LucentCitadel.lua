@@ -88,7 +88,8 @@ end
 ---------------------------------------------------------------------
 -- Weakening Charge
 ---------------------------------------------------------------------
-local function OnWeakeningCharge(_, changeType, _, _, unitTag, beginTime, endTime)
+local WEAKENING_CHARGE_ID = 222613
+local function OnWeakeningCharge(_, changeType, _, _, unitTag, beginTime, endTime, _, _, _, _, _, _, _, unitId)
     local atName = GetUnitDisplayName(unitTag)
     local tagId = Crutch.GetGroupTagNumber(unitTag)
     local fakeSourceUnitId = 8880090 + tagId -- TODO: really gotta rework the alerts and stop hacking around like this
@@ -101,8 +102,12 @@ local function OnWeakeningCharge(_, changeType, _, _, unitTag, beginTime, endTim
 
         -- Event is not registered if NEVER, so the only other option is TANK
         if (Crutch.savedOptions.lucentcitadel.showWeakeningCharge == "ALWAYS" or GetSelectedLFGRole() == LFG_ROLE_TANK) then
-            local label = zo_strformat("|ca361ff<<C:1>>: <<2>>|r", GetAbilityName(222613), atName)
-            Crutch.DisplayNotification(222613, label, (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+            local label = zo_strformat("|ca361ff<<C:1>>: <<2>>|r", GetAbilityName(WEAKENING_CHARGE_ID), atName)
+            if (Crutch.useCoreV2) then
+                Crutch.Core.DisplayEffectAlert(unitTag, WEAKENING_CHARGE_ID, label, (endTime - beginTime) * 1000, unitId)
+            else
+                Crutch.DisplayNotification(WEAKENING_CHARGE_ID, label, (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+            end
         end
 
     -- Faded
@@ -111,7 +116,11 @@ local function OnWeakeningCharge(_, changeType, _, _, unitTag, beginTime, endTim
         --     Crutch.msg(zo_strformat("<<1>> is no longer weakened", atName))
         -- end
 
-        Crutch.Interrupted(fakeSourceUnitId)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.InterruptEffect(unitTag, WEAKENING_CHARGE_ID, true)
+        else
+            Crutch.Interrupted(fakeSourceUnitId)
+        end
     end
 end
 
@@ -344,7 +353,7 @@ function Crutch.RegisterLucentCitadel()
 
     -- Weakening Charge
     if (Crutch.savedOptions.lucentcitadel.showWeakeningCharge ~= "NEVER") then
-        Crutch.RegisterForEffectChanged("WeakeningCharge",  OnWeakeningCharge, 222613, "group")
+        Crutch.RegisterForEffectChanged("WeakeningCharge",  OnWeakeningCharge, WEAKENING_CHARGE_ID, "group")
     end
 end
 

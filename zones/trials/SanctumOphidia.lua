@@ -3,7 +3,11 @@ local Crutch = CrutchAlerts
 ---------------------------------------------------------------------
 local function OnMagBombFaded(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, abilityId, _)
     Crutch.dbgSpam("magicka bomb faded")
-    Crutch.InterruptAbility(abilityId)
+    if (Crutch.useCoreV2) then
+        Crutch.Core.InterruptAbility(abilityId, true)
+    else
+        Crutch.InterruptAbility(abilityId)
+    end
 end
 
 ---------------------------------------------------------------------

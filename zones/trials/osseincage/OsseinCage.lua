@@ -70,7 +70,7 @@ end
 ---------------------------------------------------------------------
 -- Stricken
 ---------------------------------------------------------------------
-local function OnStricken(_, changeType, _, _, unitTag, beginTime, endTime)
+local function OnStricken(_, changeType, _, _, unitTag, beginTime, endTime, stackCount, _, _, _, _, _, _, unitId, abilityId)
     local atName = GetUnitDisplayName(unitTag)
     local tagId = Crutch.GetGroupTagNumber(unitTag)
     local fakeSourceUnitId = 8880100 + tagId -- TODO: really gotta rework the alerts and stop hacking around like this
@@ -83,8 +83,12 @@ local function OnStricken(_, changeType, _, _, unitTag, beginTime, endTime)
 
         -- Event is not registered if NEVER, so the only other option is TANK
         if (Crutch.savedOptions.osseincage.showStricken == "ALWAYS" or GetSelectedLFGRole() == LFG_ROLE_TANK) then
-            local label = zo_strformat("|ca361ff<<C:1>>: <<2>>|r", GetAbilityName(235594), atName)
-            Crutch.DisplayNotification(235594, label, (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+            local label = zo_strformat("|ca361ff<<C:1>>: <<2>>|r", GetAbilityName(abilityId), atName)
+            if (Crutch.useCoreV2) then
+                Crutch.Core.DisplayEffectAlert(unitTag, abilityId, label, (endTime - beginTime) * 1000, unitId)
+            else
+                Crutch.DisplayNotification(abilityId, label, (endTime - beginTime) * 1000, fakeSourceUnitId, 0, 0, 0, 0, 0, 0, false)
+            end
         end
 
     -- Faded
@@ -93,7 +97,11 @@ local function OnStricken(_, changeType, _, _, unitTag, beginTime, endTime)
             Crutch.msg(zo_strformat("<<1>> is no longer Stricken", atName))
         end
 
-        Crutch.Interrupted(fakeSourceUnitId)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.InterruptEffect(unitTag, abilityId, true)
+        else
+            Crutch.Interrupted(fakeSourceUnitId)
+        end
     end
 end
 

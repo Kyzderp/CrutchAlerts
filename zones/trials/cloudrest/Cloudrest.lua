@@ -110,7 +110,11 @@ local function OnFrostDroppable(abilityId)
     if (Crutch.savedOptions.cloudrest.showFrostAlert) then
         local num = numFrosts[abilityId]
         local label = zo_strformat("|c8ef5f5Drop <<C:1>> (<<2>>) |cFF0000now!|r", GetAbilityName(abilityId), num == 3 and "last" or num)
-        Crutch.DisplayNotification(abilityId, label, 9000 - TIME_UNTIL_DROP, 0, 0, 0, 0, 0, 0, 0, false) -- This would go away on normal because there's no Overwhelming, but whatever
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(abilityId, label, 9000 - TIME_UNTIL_DROP) -- This would go away on normal because there's no Overwhelming, but whatever
+        else
+            Crutch.DisplayNotification(abilityId, label, 9000 - TIME_UNTIL_DROP, 0, 0, 0, 0, 0, 0, 0, false) -- This would go away on normal because there's no Overwhelming, but whatever
+        end
     end
 
     -- Do prominent for drop frost
@@ -121,7 +125,11 @@ end
 
 local function OnHoarfrost(_, changeType, _, _, unitTag, beginTime, endTime, _, _, _, _, _, _, _, unitId, abilityId)
     if (changeType == EFFECT_RESULT_FADED) then
-        Crutch.InterruptAbility(abilityId, true)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.InterruptEffect(unitTag, abilityId, true)
+        else
+            Crutch.InterruptAbility(abilityId, true)
+        end
         Crutch.RemoveAttachedIconForUnit(unitTag, FROST_UNIQUE_NAME)
 
         if (AreUnitsEqual(unitTag, "player") and frostDropCallLaterId) then
@@ -141,7 +149,11 @@ local function OnHoarfrost(_, changeType, _, _, unitTag, beginTime, endTime, _, 
             -- ... show timer until droppable...
             if (Crutch.savedOptions.cloudrest.showFrostAlert) then
                 local label = zo_strformat("|c8ef5f5Drop <<C:1>> (<<2>>) in|r", GetAbilityName(abilityId), num == 3 and "last" or num)
-                Crutch.DisplayNotification(abilityId, label, TIME_UNTIL_DROP, 0, 0, 0, 0, 0, 0, 0, false)
+                if (Crutch.useCoreV2) then
+                    Crutch.Core.DisplayEffectAlert(unitTag, abilityId, label, TIME_UNTIL_DROP, unitId)
+                else
+                    Crutch.DisplayNotification(abilityId, label, TIME_UNTIL_DROP, 0, 0, 0, 0, 0, 0, 0, false)
+                end
             end
 
             -- ... and also show drop timer/prominent later
@@ -172,8 +184,12 @@ end
 ---------------------------------------------------------------------
 -- Voltaic initial
 ---------------------------------------------------------------------
-local function OnVoltaicInitialDuration(_, _, _, _, _, _, _, _, _, _, hitValue, _, _, _, _, _, abilityId)
-    Crutch.DisplayNotification(abilityId, zo_strformat("<<C:1>>", GetAbilityName(abilityId)), hitValue, 0, 0, 0, 0, 0, 0, 0, false)
+local function OnVoltaicInitialDuration(_, result, _, _, _, _, sourceName, sourceType, targetName, targetType, hitValue, _, _, _, sourceUnitId, targetUnitId, abilityId)
+    if (Crutch.useCoreV2) then
+        Crutch.Core.DisplayGeneralAlert(abilityId, Crutch.FormatAbilityName(abilityId), hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false)
+    else
+        Crutch.DisplayNotification(abilityId, zo_strformat("<<C:1>>", GetAbilityName(abilityId)), hitValue, 0, 0, 0, 0, 0, 0, 0, false)
+    end
     Crutch.PlayMultiSound(SOUNDS.DUEL_BOUNDARY_WARNING, 3, 3, 1000)
 end
 
@@ -234,13 +250,21 @@ local function OnRoaringFlareGained(_, result, _, _, _, _, sourceName, sourceTyp
 
     if (abilityId == 103531) then
         local label = string.format("|cff7700%s |cff0000|t100%%:100%%:Esoui/Art/Buttons/large_leftarrow_up.dds:inheritcolor|t |caaaaaaLEFT|r", targetName)
-        Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, true)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, true)
+        else
+            Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, true)
+        end
         if (Crutch.savedOptions.general.showRaidDiag) then
             Crutch.msg(zo_strformat("|cFF7700<<1>> < LEFT|r", targetName))
         end
     elseif (abilityId == 110431) then
         local label = string.format("|cff7700%s |cff0000|t100%%:100%%:Esoui/Art/Buttons/large_rightarrow_up.dds:inheritcolor|t |caaaaaaRIGHT|r", targetName)
-        Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, true)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, true)
+        else
+            Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, true)
+        end
         if (Crutch.savedOptions.general.showRaidDiag) then
             Crutch.msg(zo_strformat("|cFF7700<<1>> > RIGHT|r", targetName))
         end
@@ -265,7 +289,11 @@ local function OnOlorimeSpears(_, result, _, _, _, _, sourceName, sourceType, ta
             PlaySound(SOUNDS.CHAMPION_POINTS_COMMITTED)
         end
         local label = string.format("|cFFEA00Olorime Spear!|r (%d)", spearsRevealed)
-        Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGeneralAlert(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false)
+        else
+            Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false)
+        end
 
     elseif (abilityId == 104036) then
         -- Spear has been sent

@@ -16,7 +16,11 @@ local function UnlockUI(value)
     Crutch.unlock = value
     CrutchAlertsContainerBackdrop:SetHidden(not value)
     if (value) then
-        Crutch.DisplayNotification(47898, "Example Alert", 5000, 0, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(47898, "Example Alert", 5000)
+        else
+            Crutch.DisplayNotification(47898, "Example Alert", 5000, 0, 0, 0, 0, 0, 0, 0, false)
+        end
     end
 
     CrutchAlertsDamageableBackdrop:SetHidden(not value)

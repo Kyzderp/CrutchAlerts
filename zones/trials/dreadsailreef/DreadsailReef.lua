@@ -138,7 +138,11 @@ local function StackBrands(abilityId, hitValue, sourceUnitId)
 
         if (partner) then
             local label = string.format("|cAAAAAABrand stack: |cff00ff%s", GetUnitDisplayName(partner))
-            Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, 0, 0, 0, 0, 0, 0, false)
+            if (Crutch.useCoreV2) then
+                Crutch.Core.DisplayGenericAlert(abilityId, label, hitValue)
+            else
+                Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, 0, 0, 0, 0, 0, 0, false)
+            end
         end
 
         ZO_ClearTable(firebrands)
@@ -184,7 +188,11 @@ local function StackBrands(abilityId, hitValue, sourceUnitId)
     -- If player has brand, show alert and pin
     if (mySpot) then
         local label = string.format("|cAAAAAASuggested stack: |cff00ff%s — %s", GetUnitDisplayName(partner), BRAND_SPOTS[mySpot].displayName)
-        Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        if (Crutch.useCoreV2) then
+            Crutch.Core.DisplayGenericAlert(abilityId, label, hitValue)
+        else
+            Crutch.DisplayNotification(abilityId, label, hitValue, sourceUnitId, 0, 0, 0, 0, 0, 0, false)
+        end
 
         -- Put an icon on the ground
         local key = Crutch.Drawing.CreatePlacedIcon("/esoui/art/actionbar/stateoverlay_vulnerable.dds",

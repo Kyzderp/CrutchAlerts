@@ -1,5 +1,7 @@
 local Crutch = CrutchAlerts
 local C = Crutch.Constants
+Crutch.Core = {}
+local Core = Crutch.Core
 
 
 ---------------------------------------------------------------------
@@ -63,6 +65,7 @@ end
 -- Remove a single line. Polling will stop on the next tick of UpdateDisplay.
 local function RemoveControl(alertKey)
     local data = alerts[alertKey]
+    local expiredTimer = GetGameTimeMilliseconds() - data.endTime
     controlPool:ReleaseObject(data.controlKey)
     alerts[alertKey] = nil
 
@@ -74,6 +77,7 @@ local function RemoveControl(alertKey)
     end
 
     UpdateAllAnchors()
+    return expiredTimer
 end
 
 local function UpdateDisplay()
@@ -306,16 +310,22 @@ local function GetGeneralKey(sourceUnitId, abilityId, targetUnitId)
     return string.format("g_%d_%d_%d", sourceUnitId, abilityId, targetUnitId)
 end
 
+local genericIndex = 0
+local function GetGenericKey(abilityId)
+    genericIndex = genericIndex + 1
+    return string.format("r_%d_%d", abilityId, genericIndex)
+end
+
 
 ---------------------------------------------------------------------
 -- Display
 ---------------------------------------------------------------------
-local function DisplayEffectAlert(unitTag, abilityId, timer, unitId)
+function Core.DisplayEffectAlert(unitTag, abilityId, textLabel, timer, unitId)
     local alertKey = GetEffectKey(unitTag, abilityId)
     DisplayAlertCommon(
         alertKey,
         abilityId,
-        Crutch.FormatAbilityName(abilityId),
+        textLabel,
         timer,
         unitId,
         0, -- sourceName,
@@ -329,15 +339,36 @@ local function DisplayEffectAlert(unitTag, abilityId, timer, unitId)
     return alertKey
 end
 
-local function DisplayChannelAlert(abilityId)
+function Core.DisplayChannelAlert(abilityId, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
     local alertKey = GetChannelKey(abilityId)
+    DisplayAlertCommon(
+        alertKey,
+        abilityId,
+        Crutch.FormatAbilityName(abilityId),
+        timer,
+        sourceUnitId,
+        sourceName,
+        sourceType,
+        targetUnitId,
+        targetName,
+        targetType,
+        result,
+        false -- preventOverwrite
+        )
     return alertKey
 end
 
-local function DisplayGeneralAlert(abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
+function Core.DisplayGeneralAlert(abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
     local alertKey = GetGeneralKey(sourceUnitId, abilityId, targetUnitId)
     DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
     return alertKey -- TODO: do something with return value?
+end
+
+-- Generic alerts will never overwrite; unique keys are generated. So they also cannot be interrupted by key... probably. Unless using return value, TBD
+function Core.DisplayGenericAlert(abilityId, textLabel, timer)
+    local alertKey = GetGenericKey(abilityId)
+    DisplayAlertCommon(alertKey, abilityId, textLabel, timer, 0, 0, 0, 0, 0, 0, 0, false)
+    return alertKey
 end
 
 
@@ -346,47 +377,54 @@ end
 ---------------------------------------------------------------------
 local function InterruptAlert(alertKey, showStopped)
     if (not showStopped) then
-        RemoveControl(alertKey)
-        return
+        return RemoveControl(alertKey)
     end
 
     local data = alerts[alertKey]
+    local expiredTimer = GetGameTimeMilliseconds() - data.endTime
     data.endTime = GetGameTimeMilliseconds() + 1000
     local labelControl = data.control:GetNamedChild("Label")
     labelControl:SetText(labelControl:GetText() .. " |cA8FFBD- stopped|r")
     data.control:GetNamedChild("Timer"):SetHidden(true)
+    return expiredTimer
 end
 
-local function InterruptEffect(unitTag, abilityId, showStopped)
+function Core.InterruptEffect(unitTag, abilityId, showStopped)
     local alertKey = GetEffectKey(unitTag, abilityId)
     return InterruptAlert(alertKey, showStopped)
 end
 
-local function InterruptChannel(abilityId, showStopped)
+function Core.InterruptChannel(abilityId, showStopped)
     local alertKey = GetChannelKey(abilityId)
     return InterruptAlert(alertKey, showStopped)
 end
 
-local function InterruptSource(unitId, showStopped)
+-- Only returns 1 expired timer
+function Core.InterruptSource(unitId, showStopped)
+    local expiredTimer = 0
     for alertKey, data in pairs(alerts) do
         if (data.sourceUnitId == unitId) then
-            InterruptAlert(alertKey, showStopped)
+            expiredTimer = InterruptAlert(alertKey, showStopped)
         end
     end
+    return expiredTimer
 end
 
-local function InterruptAbility(abilityId, showStopped)
+-- Only returns 1 expired timer
+function Core.InterruptAbility(abilityId, showStopped)
+    local expiredTimer = 0
     for alertKey, data in pairs(alerts) do
         if (data.abilityId == abilityId) then
-            InterruptAlert(alertKey, showStopped)
+            expiredTimer = InterruptAlert(alertKey, showStopped)
         end
     end
+    return expiredTimer
 end
 
 
 ---------------------------------------------------------------------
 -- Init
 ---------------------------------------------------------------------
-function Crutch.InitializeCore()
+function Core.Initialize()
     controlPool = ZO_ControlPool:New("CrutchAlerts_Line_Template", CrutchAlertsContainer)
 end

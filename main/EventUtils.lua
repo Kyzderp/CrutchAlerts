@@ -22,6 +22,7 @@ end
 ---------------------------------------------------------------------
 -- EVENT_COMBAT_EVENT (number eventCode, number ActionResult result, boolean isError, string abilityName, number abilityGraphic, number ActionSlotType abilityActionSlotType, string sourceName, number CombatUnitType sourceType, string targetName, number CombatUnitType targetType, number hitValue, number CombatMechanicType powerType, number DamageType damageType, boolean log, number sourceUnitId, number targetUnitId, number abilityId, number overflow)
 -- (_, result, _, _, _, _, _, _, _, _, hitValue, _, _, _, sourceUnitId, targetUnitId, abilityId, _)
+-- (_, result, _, _, _, _, sourceName, sourceType, targetName, targetType, hitValue, _, _, _, sourceUnitId, targetUnitId, abilityId)
 function Crutch.RegisterForCombatEvent(suffix, callback, result, abilityId, sourceType, targetType)
     local name = Crutch.name .. suffix
     EVENT_MANAGER:RegisterForEvent(name, EVENT_COMBAT_EVENT, callback)
