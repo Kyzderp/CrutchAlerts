@@ -9,7 +9,6 @@ local C = Crutch.Constants
 -- there's a 237011 begin cast where the target is already known, then gained with hitvalue > 1. it fades before the damage hits
 -- 237030 is accurate for the remove effect, but we still need 237011 fade in case of caster dying
 -- probably no need to draw for the begin cast
--- TODO: probably need to track; 237030 gains before 237011 fades
 local IMMOLATING_FIRST_ID = 237011
 local IMMOLATING_SECOND_ID = 237030
 local immolatingCircles = {}
@@ -33,6 +32,11 @@ local function OnImmolatingSphereGained(_, _, _, _, _, _, _, _, _, _, hitValue, 
         -- there should already be a circle; just track this so that first id faded doesn't remove circle
         immolatingSecondPart[unitTag] = true
         return
+    end
+
+    -- Always remove previous control before creating new so we don't just overwrite and lose the key, but don't touch immolatingSecondPart
+    if (immolatingCircles[unitTag]) then
+        Crutch.Drawing.RemoveWorldTexture(immolatingCircles[unitTag])
     end
 
     local function ImmolatingFunc(icon)
@@ -205,6 +209,15 @@ end
 
 
 ---------------------------------------------------------------------
+---------------------------------------------------------------------
+local function CleanUp()
+    for i = 1, MAX_GROUP_SIZE_THRESHOLD do
+        RemoveImmolatingCircle("group" .. i)
+    end
+end
+
+
+---------------------------------------------------------------------
 -- Register/Unregister
 ---------------------------------------------------------------------
 function Crutch.RegisterOsseinCage()
@@ -212,6 +225,8 @@ function Crutch.RegisterOsseinCage()
 
     Crutch.OsseinCage.RegisterCarrion()
     Crutch.OsseinCage.RegisterOCZoneTwins()
+
+    Crutch.RegisterExitedGroupCombatListener("CrutchOsseinCageExitedCombat", CleanUp)
 
     -- Immolating Sphere
     if (Crutch.savedOptions.osseincage.showImmolating) then
@@ -238,6 +253,8 @@ end
 function Crutch.UnregisterOsseinCage(isSameZone)
     Crutch.OsseinCage.UnregisterCarrion()
     Crutch.OsseinCage.UnregisterOCZoneTwins()
+
+    Crutch.UnregisterExitedGroupCombatListener("CrutchOsseinCageExitedCombat")
 
     Crutch.UnregisterForCombatEvent("ImmolatingGained1")
     Crutch.UnregisterForCombatEvent("ImmolatingGained2")
