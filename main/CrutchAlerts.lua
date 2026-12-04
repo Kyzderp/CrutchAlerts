@@ -712,7 +712,7 @@ local function Initialize()
     Crutch.Drawing.Trail.Initialize()
     PrintTime("trail done")
 
-    -- Crutch.useCoreV2 = Crutch.savedOptions.experimental -- TODO
+    Crutch.useCoreV2 = Crutch.savedOptions.experimental -- TODO
     Crutch.Core.Initialize()
     PrintTime("core2 done")
 

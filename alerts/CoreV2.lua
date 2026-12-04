@@ -66,6 +66,7 @@ end
 local function RemoveControl(alertKey)
     local data = alerts[alertKey]
     local expiredTimer = GetGameTimeMilliseconds() - data.endTime
+    data.control:ClearAnchors() -- TODO: put this in cleanup prob
     controlPool:ReleaseObject(data.controlKey)
     alerts[alertKey] = nil
 
@@ -116,7 +117,10 @@ end
 ---------------------------------------------------------------------
 -- Mostly model
 ---------------------------------------------------------------------
-local function SetInitialUI(control, customColor, alertType, resultFilter, dingInIA, customText, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, abilityId, timer, hideTimer)
+local resultStrings = C.ACTION_RESULTS
+local unitTypeStrings = C.UNIT_TYPES
+
+local function SetInitialUI(control, customColor, alertType, resultFilter, dingInIA, textLabel, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, abilityId, timer, hideTimer)
     -- Keyboard vs gamepad fonts
     local styles = Crutch.GetStyles()
     local scale = GetScale()
@@ -154,7 +158,7 @@ local function SetInitialUI(control, customColor, alertType, resultFilter, dingI
             targetTypeString = " " .. (unitTypeStrings[targetType] or tostring(targetType))
         end
 
-        debugControl:SetText(zo_strformat("<<1>> (<<2>>) [<<3>><<4>>] [<<5>><<6>>]<<7>>", abilityId, timer, sourceIdAndName, sourceTypeString, targetIdAndName, targetTypeString, resultString)))
+        debugControl:SetText(zo_strformat("<<1>> (<<2>>) [<<3>><<4>>] [<<5>><<6>>]<<7>>", abilityId, timer, sourceIdAndName, sourceTypeString, targetIdAndName, targetTypeString, resultString))
     else
         debugControl:SetText("")
     end
@@ -266,18 +270,13 @@ local function DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceU
 
         displaySlots[i] = alertKey
 
-        if (i == 1) then
-            control:SetAnchor(CENTER, CrutchAlertsContainer, CENTER, 0, 0)
-        else
-            local prevAlertKey = displaySlots[i - 1]
-            local prevControl = alerts[prevAlertKey].control
-            control:SetAnchor(TOP, prevControl, BOTTOM, 0, GetScale() * 4 / 9)
-        end
+        local gap = GetScale() * 4 / 9
+        control:SetAnchor(TOP, CrutchAlertsContainer, TOP, 0, (GetScale() + gap) * (i - 1))
     end
 
     -----------------------------------
     -- UI things that are only set once
-    SetInitialUI(data.control, customColor, alertType, resultFilter, dingInIA, customText, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, abilityId, timer, hideTimer)
+    SetInitialUI(data.control, customColor, alertType, resultFilter, dingInIA, textLabel, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, abilityId, timer, hideTimer)
 
     -- Dings in IA
     PlaySoundIfApplicable(dingInIA)
@@ -381,12 +380,18 @@ local function InterruptAlert(alertKey, showStopped)
     end
 
     local data = alerts[alertKey]
-    local expiredTimer = GetGameTimeMilliseconds() - data.endTime
-    data.endTime = GetGameTimeMilliseconds() + 1000
-    local labelControl = data.control:GetNamedChild("Label")
-    labelControl:SetText(labelControl:GetText() .. " |cA8FFBD- stopped|r")
-    data.control:GetNamedChild("Timer"):SetHidden(true)
-    return expiredTimer
+    if (data and not data.interrupted) then
+        local expiredTimer = GetGameTimeMilliseconds() - data.endTime
+        data.endTime = GetGameTimeMilliseconds() + 1000
+        local labelControl = data.control:GetNamedChild("Label")
+        labelControl:SetWidth(1200)
+        labelControl:SetText(labelControl:GetText() .. " |cA8FFBD- stopped|r")
+        labelControl:SetWidth(labelControl:GetTextWidth())
+        data.control:GetNamedChild("Timer"):SetHidden(true)
+        data.interrupted = true
+        return expiredTimer
+    end
+    return 0
 end
 
 function Core.InterruptEffect(unitTag, abilityId, showStopped)
