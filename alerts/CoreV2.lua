@@ -381,15 +381,22 @@ local function InterruptAlert(alertKey, showStopped)
 
     local data = alerts[alertKey]
     if (data and not data.interrupted) then
-        local expiredTimer = GetGameTimeMilliseconds() - data.endTime
-        data.endTime = GetGameTimeMilliseconds() + 1000
-        local labelControl = data.control:GetNamedChild("Label")
-        labelControl:SetWidth(1200)
-        labelControl:SetText(labelControl:GetText() .. " |cA8FFBD- stopped|r")
-        labelControl:SetWidth(labelControl:GetTextWidth())
-        data.control:GetNamedChild("Timer"):SetHidden(true)
-        data.interrupted = true
-        return expiredTimer
+        local expiredTimer = data.endTime - GetGameTimeMilliseconds()
+
+        if (expiredTimer < 100) then
+            -- Don't show " - stopped" if it expired naturally (or close enough to naturally)
+            return RemoveControl(alertKey)
+        else
+            -- Otherwise say interrupted
+            data.endTime = GetGameTimeMilliseconds() + 1000
+            local labelControl = data.control:GetNamedChild("Label")
+            labelControl:SetWidth(1200)
+            labelControl:SetText(labelControl:GetText() .. " |cA8FFBD- stopped|r")
+            labelControl:SetWidth(labelControl:GetTextWidth())
+            data.control:GetNamedChild("Timer"):SetHidden(true)
+            data.interrupted = true
+            return expiredTimer
+        end
     end
     return 0
 end
