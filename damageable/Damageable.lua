@@ -281,17 +281,17 @@ local SUBTITLE_TIMES = {
     },
 
 -- Icereach
-    ["Sister Gohlla"] = {
+    [GetNameStr(CRUTCH_DMG_SISTER_GOHLLA)] = {
         -- Kjarg the Tuskscraper
-        ["More intruders? Marvelous. On your feet, my sweet boy. Smash them for mother, won't you?"] = 8.8,
+        [GetSubtitleStr(CRUTCH_DMG_MORE_INTRUDERS_MARVELOUS_ON_YOUR_FEET_MY_SWEET)] = 8.8,
     },
-    ["Sister Maefyn"] = {
+    [GetNameStr(CRUTCH_DMG_SISTER_MAEFYN)] = {
         -- Stormborn Revenant
-        ["So simple, is it? Arise, and fight on, champion!"] = 5.7,
+        [GetSubtitleStr(CRUTCH_DMG_SO_SIMPLE_IS_IT_ARISE_AND_FIGHT_ON_CHAMPION)] = 5.7,
     },
-    ["Sister Bani"] = {
+    [GetNameStr(CRUTCH_DMG_SISTER_BANI)] = {
         -- Vearogh the Shambler
-        ["Disgusting intruders! I won't have it. I will not have it!"] = 9.2,
+        [GetSubtitleStr(CRUTCH_DMG_DISGUSTING_INTRUDERS_I_WONT_HAVE_IT_I_WILL_NOT)] = 9.2,
     },
 
 -- Lair of Maarselok
