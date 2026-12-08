@@ -53,6 +53,8 @@ end
 local bossHealths = {}
 local prevTotalValue
 local function OnTwinsHealth(_, unitTag, _, _, powerValue, powerMax)
+    if (not Crutch.groupInCombat) then return end -- Could happen when watching the banner turn on
+
     if (not bossHealths[unitTag]) then
         bossHealths[unitTag] = {}
     end
