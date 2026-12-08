@@ -408,6 +408,8 @@ end
 
 ---------------------------------------------------------------------
 ---------------------------------------------------------------------
+-- This seems to work fine enough for upstairs. When already in portal or when going into portal with buttons active, this procs the event. So I guess the ID is the same for portal pads, which is probably fine to have an alert for the buttons being ready?
+-- But it also re-procs when exiting portal (after successful beaming), need to check that
 local RAY_OF_HOPE_ID = 153561
 local function OnRayOfHope(_, result, _, _, _, _, sourceName, sourceType, targetName, targetType, hitValue, _, _, _, sourceUnitId, targetUnitId, abilityId)
     if (result == ACTION_RESULT_EFFECT_GAINED) then
@@ -423,7 +425,6 @@ local function OnRayOfHope(_, result, _, _, _, _, sourceName, sourceType, target
             Crutch.InterruptAbility(RAY_OF_HOPE_ID, true)
         end
     end
-    -- TODO: remove it if going into portal probably, doesn't get the fade
 end
 
 

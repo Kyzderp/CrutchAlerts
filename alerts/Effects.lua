@@ -134,7 +134,11 @@ local effectData = {
             end,
             fadedCallback = function(atName, expiredTimer)
                 if (Crutch.savedOptions.general.showRaidDiag) then
-                    Crutch.msg(zo_strformat("<<1>> dropped the knot with <<2>>s remaining", atName, expiredTimer))
+                    if (Crutch.useCoreV2) then
+                        Crutch.msg(zo_strformat("<<1>> dropped the knot with <<2>>s remaining", atName, expiredTimer / 1000))
+                    else
+                        Crutch.msg(zo_strformat("<<1>> dropped the knot with <<2>>s remaining", atName, expiredTimer))
+                    end
                 end
             end,
             settings = {
