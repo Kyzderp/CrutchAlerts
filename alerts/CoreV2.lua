@@ -58,27 +58,46 @@ end
 local isPolling = false
 local controlPool
 
+-- Update anchors if in closeGaps mode to move everything up
 local function UpdateAllAnchors()
-    -- TODO
+    local gap = GetScale() * 4 / 9
+    local anchorPoint = Crutch.savedOptions.general.anchor
+    for i, alertKey in ipairs(displaySlots) do
+        local control = alerts[alertKey].control
+        control:ClearAnchors()
+        control:SetAnchor(anchorPoint, CrutchAlertsContainer, anchorPoint, 0, (GetScale() + gap) * (i - 1))
+    end
 end
 
 -- Remove a single line. Polling will stop on the next tick of UpdateDisplay.
 local function RemoveControl(alertKey)
     local data = alerts[alertKey]
-    local expiredTimer = GetGameTimeMilliseconds() - data.endTime
+    local expiredTimer = data.endTime - GetGameTimeMilliseconds()
     data.control:ClearAnchors() -- TODO: put this in cleanup prob
     controlPool:ReleaseObject(data.controlKey)
     alerts[alertKey] = nil
 
     for k, v in pairs(displaySlots) do
         if (v == alertKey) then
-            displaySlots[k] = nil
+            if (Crutch.savedOptions.general.closeGaps) then
+                table.remove(displaySlots, k)
+                UpdateAllAnchors()
+            else
+                displaySlots[k] = nil
+            end
             break
         end
     end
 
     UpdateAllAnchors()
     return expiredTimer
+end
+
+-- Called from settings when the display mode changes, so we don't end up with noncontiguous displaySlots if in closeGaps mode (unlikely but still)
+function Core.RemoveAllAlerts()
+    for alertKey, _ in pairs(alerts) do
+        RemoveControl(alertKey)
+    end
 end
 
 local function UpdateDisplay()
@@ -107,10 +126,6 @@ end
 local function CreateAlertControl()
     local control, key = controlPool:AcquireObject()
     return control, key
-end
-
-local function Poll()
-    -- TODO: maybe not needed
 end
 
 
@@ -271,7 +286,8 @@ local function DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceU
         displaySlots[i] = alertKey
 
         local gap = GetScale() * 4 / 9
-        control:SetAnchor(TOP, CrutchAlertsContainer, TOP, 0, (GetScale() + gap) * (i - 1))
+        local anchorPoint = Crutch.savedOptions.general.anchor
+        control:SetAnchor(anchorPoint, CrutchAlertsContainer, anchorPoint, 0, (GetScale() + gap) * (i - 1))
     end
 
     -----------------------------------

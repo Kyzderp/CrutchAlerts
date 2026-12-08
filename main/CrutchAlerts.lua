@@ -96,6 +96,10 @@ local defaultOptions = {
 
         -- Custom IDs
         blacklist = {}, -- {[1234] = true,}
+
+        -- Core V2
+        closeGaps = false,
+        anchor = TOP,
     },
     drawing = {
         useLevels = true, -- Whether to avoid clipping / appearing out of order

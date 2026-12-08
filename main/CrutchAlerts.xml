@@ -22,8 +22,6 @@
         </TopLevelControl>
 
          <Control name="CrutchAlerts_Line_Template" virtual="true">
-            <Anchor point="TOPLEFT" relativeTo="$(parent)" relativePoint="BOTTOMLEFT" />
-            <Dimensions x="600" y="36" />
             <Controls>
                 <Texture name="$(parent)Icon" textureFile="esoui/art/icons/ability/ability_weapon_001.dds" hidden="false" tier="LOW">
                     <Dimensions x="36" y="36"/>
