@@ -9,6 +9,7 @@ CrutchAlerts = {
     },
     Constants = {},
     InfoPanel = {},
+    Radial = {},
 
     name = "CrutchAlerts",
     version = "2.30.0",

@@ -1,0 +1,34 @@
+<GuiXml>
+    <Controls>
+        <Control name="CrutchRadialTrackerTemplate" hidden="false" mouseEnabled="false" movable="true" virtual="true">
+            <Dimensions x="64" y="64"/>
+            <Controls>
+                <Backdrop name="$(parent)Backdrop" centerColor="FF000000" edgeColor="FF000000" tier="LOW" level="1">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="78" y="78" />
+                    <Edge edgeSize="0"/>
+                </Backdrop>
+                <Cooldown name="$(parent)Radial" radialCooldownClockwise="true" tier="LOW" fillColor="ff4400" level="2">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="74" y="74" />
+                </Cooldown>
+                <Backdrop name="$(parent)InnerBackdrop" centerColor="FF111111" edgeColor="FF111111" tier="MEDIUM" level="1">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64" />
+                    <Edge edgeSize="0"/>
+                </Backdrop>
+                <Texture name="$(parent)Icon" tier="MEDIUM" level="2" textureFile="/esoui/art/icons/ability_debuff_stun.dds">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64" />
+                </Texture>
+                <Label name="$(parent)Number" color="ff4400" text="4" font="$(BOLD_FONT)|32|outline" verticalAlignment="CENTER" horizontalAlignment="CENTER" tier="MEDIUM" level="3">
+                    <Anchor point="CENTER" relativeTo="$(parent)" relativePoint="CENTER"/>
+                    <Dimensions x="64" y="64" />
+                </Label>
+            </Controls>
+            <OnMoveStop>
+                CrutchAlerts:SavePosition()
+            </OnMoveStop>
+        </Control>
+    </Controls>
+</GuiXml>
