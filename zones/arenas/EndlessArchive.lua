@@ -238,6 +238,16 @@ end
 
 
 ---------------------------------------------------------------------
+-- buff in chat
+---------------------------------------------------------------------
+-- * EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED (*[EndlessDungeonBuffType|#EndlessDungeonBuffType]* _buffType_, *integer* _abilityId_, *integer* _stackCount_)
+local function OnBuffUpdated(_, buffType, abilityId, stackCount)
+    local type = (buffType == ENDLESS_DUNGEON_BUFF_TYPE_VERSE) and "verse" or ((buffType == ENDLESS_DUNGEON_BUFF_TYPE_VISION) and "vision" or "???")
+    Crutch.msg(zo_strformat("Obtained <<1>>: <<2>> <<C:3>> x<<4>> (<<5>>)", type, GetAbilityIcon(abilityId), GetAbilityName(abilityId), stackCount, abilityId))
+end
+
+
+---------------------------------------------------------------------
 -- Register/Unregister
 ---------------------------------------------------------------------
 function Crutch.RegisterEndlessArchive()
@@ -259,6 +269,10 @@ function Crutch.RegisterEndlessArchive()
         Crutch.RegisterForCombatEvent("Puzzle", OnPuzzleSolution, ACTION_RESULT_EFFECT_GAINED_DURATION)
     end
 
+    if (Crutch.savedOptions.experimental) then
+        EVENT_MANAGER:RegisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, OnBuffUpdated)
+    end
+
     -- Interrupt Seeking Spheres (Tho'at Shard)
     Crutch.RegisterForCombatEvent("SeekingSpheresFaded", OnSeekingSpheresFaded, ACTION_RESULT_EFFECT_FADED, SEEKING_SPHERES_ID)
 
@@ -272,6 +286,7 @@ function Crutch.UnregisterEndlessArchive()
     Crutch.UnregisterForCombatEvent("IAElixir")
     Crutch.UnregisterForCombatEvent("Puzzle")
     Crutch.UnregisterForCombatEvent("SeekingSpheresFaded")
+    EVENT_MANAGER:UnregisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED)
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Endless Archive")
 end
