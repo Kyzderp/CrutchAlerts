@@ -238,12 +238,21 @@ end
 
 
 ---------------------------------------------------------------------
--- buff in chat
+-- Chat Messages
 ---------------------------------------------------------------------
 -- * EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED (*[EndlessDungeonBuffType|#EndlessDungeonBuffType]* _buffType_, *integer* _abilityId_, *integer* _stackCount_)
 local function OnBuffUpdated(_, buffType, abilityId, stackCount)
     local type = (buffType == ENDLESS_DUNGEON_BUFF_TYPE_VERSE) and "verse" or ((buffType == ENDLESS_DUNGEON_BUFF_TYPE_VISION) and "vision" or "???")
     Crutch.msg(zo_strformat("Obtained <<1>>: <<2>> <<C:3>> x<<4>> (<<5>>)", type, GetAbilityIcon(abilityId), GetAbilityName(abilityId), stackCount, abilityId))
+end
+
+local function OnBossSpawned(_, unitTag)
+    local stage = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_STAGE)
+    if (stage == 1 or stage == 2) then
+        local arc = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_ARC)
+        local cycle = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_CYCLE)
+        Crutch.msg(zo_strformat("Encountered <<C:1>> at <<2>>-<<3>>-<<4>>", GetUnitName(unitTag), arc, cycle, stage))
+    end
 end
 
 
@@ -271,6 +280,8 @@ function Crutch.RegisterEndlessArchive()
 
     if (Crutch.savedOptions.experimental) then
         EVENT_MANAGER:RegisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, OnBuffUpdated)
+        EVENT_MANAGER:RegisterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED, OnBossSpawned)
+        EVENT_MANAGER:AddFilterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
     end
 
     -- Interrupt Seeking Spheres (Tho'at Shard)
@@ -287,6 +298,7 @@ function Crutch.UnregisterEndlessArchive()
     Crutch.UnregisterForCombatEvent("Puzzle")
     Crutch.UnregisterForCombatEvent("SeekingSpheresFaded")
     EVENT_MANAGER:UnregisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED)
+    EVENT_MANAGER:UnregisterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED)
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Endless Archive")
 end
