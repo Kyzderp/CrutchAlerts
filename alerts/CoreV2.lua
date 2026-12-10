@@ -110,7 +110,9 @@ local function UpdateDisplay()
             numActive = numActive + 1
             local timerLabel = data.control:GetNamedChild("Timer")
             if (not timerLabel:IsHidden()) then
+                timerLabel:SetWidth(1000)
                 timerLabel:SetText(string.format("%.1f", timer / 1000))
+                timerLabel:SetWidth(timerLabel:GetTextWidth())
                 timerLabel:SetColor(unpack(GetTimerColor(timer)))
             end
         end

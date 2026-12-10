@@ -1,5 +1,18 @@
 <GuiXml>
     <Controls>
+        <TopLevelControl name="CrutchAlertsRadialContainer" clampedToScreen="true" mouseEnabled="false" movable="false" hidden="true">
+            <Dimensions x="64" y="64"/>
+            <OnMoveStop>
+                CrutchAlerts:SavePosition()
+            </OnMoveStop>
+            <Controls>
+                <Backdrop name="$(parent)Backdrop" centerColor="75000000" edgeColor="88000000" hidden="true">
+                    <AnchorFill/>
+                    <Edge edgeSize="1"/>
+                </Backdrop>
+            </Controls>
+        </TopLevelControl>
+
         <Control name="CrutchRadialTrackerTemplate" hidden="false" mouseEnabled="false" movable="true" virtual="true">
             <Dimensions x="64" y="64"/>
             <Controls>

@@ -1,6 +1,27 @@
 local Crutch = CrutchAlerts
 
 ---------------------------------------------------------------------
+-- Meteor
+---------------------------------------------------------------------
+local SCALING_ID = 227772
+local meteorRadials = {}
+
+local function OnScalingGained(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    local index = Crutch.Radial.DoCooldown(10000, GetAbilityIcon(211976), 1, 0, 0)
+    meteorRadials[targetUnitId] = index
+    Crutch.dbgOther(zo_strformat("meteor scaling <<1>> on index <<2>>", targetUnitId, index))
+end
+
+local function UpdateMeteorColor(unitId, hasCowardice)
+    local index = meteorRadials[unitId]
+    if (not index) then return end
+
+    Crutch.dbgOther(zo_strformat("setting <<1>> has cowardice <<2>>", index, hasCowardice))
+    Crutch.Radial.SetColor(index, hasCowardice and 0 or 1, hasCowardice and 1 or 0, 0)
+end
+
+
+---------------------------------------------------------------------
 -- Track Major Cowardice to decide whether to display prominent alert
 ---------------------------------------------------------------------
 Crutch.majorCowardiceUnitIds = {}
@@ -9,10 +30,13 @@ local function OnMajorCowardice(_, changeType, _, _, _, _, _, _, _, _, _, _, _, 
     if (changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED) then
         Crutch.majorCowardiceUnitIds[unitId] = true
         Crutch.dbgSpam(zo_strformat("|c00FF00<<1>> (<<2>>) got major cowardice|r", unitName, unitId))
+        UpdateMeteorColor(unitId, true)
     elseif (changeType == EFFECT_RESULT_FADED) then
         Crutch.majorCowardiceUnitIds[unitId] = nil
+        UpdateMeteorColor(unitId, false)
     end
 end
+
 
 ---------------------------------------------------------------------
 -- Automatic Fabled markers
@@ -282,6 +306,8 @@ function Crutch.RegisterEndlessArchive()
         EVENT_MANAGER:RegisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, OnBuffUpdated)
         EVENT_MANAGER:RegisterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED, OnBossSpawned)
         EVENT_MANAGER:AddFilterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
+
+        Crutch.RegisterForCombatEvent("IAMeteorScaling", OnScalingGained, ACTION_RESULT_EFFECT_GAINED, SCALING_ID)
     end
 
     -- Interrupt Seeking Spheres (Tho'at Shard)
@@ -299,6 +325,7 @@ function Crutch.UnregisterEndlessArchive()
     Crutch.UnregisterForCombatEvent("SeekingSpheresFaded")
     EVENT_MANAGER:UnregisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED)
     EVENT_MANAGER:UnregisterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED)
+    Crutch.UnregisterForCombatEvent("IAMeteorScaling")
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Endless Archive")
 end

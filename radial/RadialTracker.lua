@@ -18,25 +18,38 @@ local function GetFreeIndex()
     return i
 end
 
+local function SetColor(index, r, g, b)
+    r = r or 1
+    g = g or 0
+    b = b or 0
+    local control = cooldowns[index].control
+    control:GetNamedChild("Radial"):SetFillColor(r, g, b)
+    control:GetNamedChild("Number"):SetColor(r, g, b)
+end
+R.SetColor = SetColor
+
 local function CreateCooldown()
     if (not controlPool) then
-        controlPool = ZO_ControlPool:New("CrutchAlertsRadialTrackerTemplate", CrutchAlertsContainer)
+        controlPool = ZO_ControlPool:New("CrutchAlertsRadialTrackerTemplate", CrutchAlertsRadialContainer)
     end
 
     local control, key = controlPool:AcquireObject()
 
     local index = GetFreeIndex()
     cooldowns[index] = {key = key, control = control}
+    control:SetAnchor(CENTER, CrutchAlertsRadialContainer, CENTER, (i - 1) * 68, 0)
 
     return index
 end
 
-local function DoCooldown(duration)
+local function DoCooldown(duration, texture, r, g, b)
     local index = CreateCooldown()
+    SetColor(index, r, g, b)
     local control = cooldowns[index].control
     local targetTime = GetGameTimeMilliseconds() + duration
 
     -- Radial runs by itself
+    control:GetNamedChild("Icon"):SetTexture(texture)
     control:GetNamedChild("Radial"):StartCooldown(duration, duration, CD_TYPE_RADIAL, CD_TIME_TYPE_TIME_UNTIL, false)
 
     -- Update text
@@ -45,6 +58,7 @@ local function DoCooldown(duration)
         if (remaining < 0) then
             Crutch.UnregisterUpdateListener("Radial" .. index)
             controlPool:ReleaseObject(cooldowns[index].key)
+            cooldowns[index] = nil
             return
         end
         control:GetNamedChild("Number"):SetText(string.format("%.1f", remaining / 1000))
@@ -71,3 +85,14 @@ R.DoCooldown = DoCooldown
 --     end
 --     UpdateAnchors()
 -- end
+
+
+---------------------------------------------------------------------
+---------------------------------------------------------------------
+function R.Initialize()
+    local fragment = ZO_SimpleSceneFragment:New(CrutchAlertsRadialContainer)
+    HUD_SCENE:AddFragment(fragment)
+    HUD_UI_SCENE:AddFragment(fragment)
+
+    CrutchAlertsRadialContainer:SetAnchor(CENTER, GuiRoot, CENTER, Crutch.savedOptions.radialDisplay.x, Crutch.savedOptions.radialDisplay.y)
+end

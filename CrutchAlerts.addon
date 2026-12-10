@@ -45,6 +45,9 @@ cc/CCUI.xml
 cc/CrowdControl.lua
 cc/CCUI.lua
 
+radial/RadialTracker.xml
+radial/RadialTracker.lua
+
 PC/Settings.lua
 Console/GeneralSettings.lua
 Console/ContentSettings.lua
