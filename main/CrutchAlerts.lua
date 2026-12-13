@@ -61,7 +61,7 @@ local defaultOptions = {
     },
     radialDisplay = { -- center relative to center
         x = 0,
-        y = -GuiRoot:GetHeight() * 3 / 8,
+        y = -GuiRoot:GetHeight() / 6 - 64,
     },
     debugLine = false,
     debugChatSpam = false,

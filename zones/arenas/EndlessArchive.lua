@@ -7,6 +7,7 @@ local SCALING_ID = 227772
 local meteorRadials = {}
 
 local function OnScalingGained(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    if (meteorRadials[targetUnitId]) then return end -- there's hitvalue 0 and 1, but we don't want dupe displays anyway
     local index = Crutch.Radial.DoCooldown(10000, GetAbilityIcon(211976), 1, 0, 0)
     meteorRadials[targetUnitId] = index
     Crutch.dbgOther(zo_strformat("meteor scaling <<1>> on index <<2>>", targetUnitId, index))
@@ -266,16 +267,18 @@ end
 ---------------------------------------------------------------------
 -- * EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED (*[EndlessDungeonBuffType|#EndlessDungeonBuffType]* _buffType_, *integer* _abilityId_, *integer* _stackCount_)
 local function OnBuffUpdated(_, buffType, abilityId, stackCount)
+    if (stackCount == 0) then return end
     local type = (buffType == ENDLESS_DUNGEON_BUFF_TYPE_VERSE) and "verse" or ((buffType == ENDLESS_DUNGEON_BUFF_TYPE_VISION) and "vision" or "???")
-    Crutch.msg(zo_strformat("Obtained <<1>>: <<2>> <<C:3>> x<<4>> (<<5>>)", type, GetAbilityIcon(abilityId), GetAbilityName(abilityId), stackCount, abilityId))
+    Crutch.msg(zo_strformat("Obtained <<1>>: |t100%:100%:<<2>>|t|r |cFFFFFF<<C:3>>|r |cAAAAAAx<<4>> (<<5>>)", type, GetAbilityIcon(abilityId), GetAbilityName(abilityId), stackCount, abilityId))
 end
 
-local function OnBossSpawned(_, unitTag)
+local function OnBossChanged()
+    if (not DoesUnitExist("boss1")) then return end
     local stage = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_STAGE)
     if (stage == 1 or stage == 2) then
         local arc = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_ARC)
         local cycle = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_CYCLE)
-        Crutch.msg(zo_strformat("Encountered <<C:1>> at <<2>>-<<3>>-<<4>>", GetUnitName(unitTag), arc, cycle, stage))
+        Crutch.msg(zo_strformat("Encountered |cFF00FF<<C:1>>|r |cAAAAAAat <<2>>-<<3>>-<<4>>", GetUnitName("boss1"), arc, cycle, stage))
     end
 end
 
@@ -304,8 +307,8 @@ function Crutch.RegisterEndlessArchive()
 
     if (Crutch.savedOptions.experimental) then
         EVENT_MANAGER:RegisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, OnBuffUpdated)
-        EVENT_MANAGER:RegisterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED, OnBossSpawned)
-        EVENT_MANAGER:AddFilterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED, REGISTER_FILTER_UNIT_TAG_PREFIX, "boss")
+
+        Crutch.RegisterBossChangedListener("CrutchIABossCreated", OnBossChanged)
 
         Crutch.RegisterForCombatEvent("IAMeteorScaling", OnScalingGained, ACTION_RESULT_EFFECT_GAINED, SCALING_ID)
     end

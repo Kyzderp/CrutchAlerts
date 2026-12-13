@@ -122,7 +122,10 @@ local function UnlockUI(value)
 
     CrutchAlertsRadialContainer:SetMovable(value)
     CrutchAlertsRadialContainer:SetMouseEnabled(value)
-    Crutch.Radial.DoCooldown(10000, GetAbilityIcon(211976))
+    CrutchAlertsRadialContainer:SetHidden(not value)
+    if (value) then
+        Crutch.Radial.DoCooldown(10000, GetAbilityIcon(211976))
+    end
 end
 Crutch.UnlockUI = UnlockUI
 

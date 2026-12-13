@@ -37,7 +37,7 @@ local function CreateCooldown()
 
     local index = GetFreeIndex()
     cooldowns[index] = {key = key, control = control}
-    control:SetAnchor(CENTER, CrutchAlertsRadialContainer, CENTER, (i - 1) * 68, 0)
+    control:SetAnchor(CENTER, CrutchAlertsRadialContainer, CENTER, (index - 1) * 68, 0)
 
     return index
 end

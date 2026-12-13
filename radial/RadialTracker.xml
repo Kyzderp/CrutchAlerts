@@ -13,7 +13,7 @@
             </Controls>
         </TopLevelControl>
 
-        <Control name="CrutchRadialTrackerTemplate" hidden="false" mouseEnabled="false" movable="true" virtual="true">
+        <Control name="CrutchAlertsRadialTrackerTemplate" hidden="false" mouseEnabled="false" movable="true" virtual="true">
             <Dimensions x="64" y="64"/>
             <Controls>
                 <Backdrop name="$(parent)Backdrop" centerColor="FF000000" edgeColor="FF000000" tier="LOW" level="1">

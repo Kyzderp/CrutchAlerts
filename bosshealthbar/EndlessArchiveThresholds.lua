@@ -137,7 +137,7 @@ local endlessArchiveThresholds = {
     -- The Endling -- no hp gates?
     -- The Imperfect -- shield at 50%? some raptors
     -- The Lava Queen -- no hp gates, no adds
-    -- The Mage -- storm atros, frost atros
+    -- The Mage -- storm atros, frost atros, fire atros
     [GetBossName(CRUTCH_BHB_THE_MAGE)] = {
         [50] = "Arcane Vortex",
     },
