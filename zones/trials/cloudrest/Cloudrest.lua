@@ -270,11 +270,13 @@ local function OnRoaringFlareGained(_, result, _, _, _, _, sourceName, sourceTyp
         end
     end
 end
+-- Crutch.OnRoaringFlareGained = OnRoaringFlareGained
 
 local function OnAmuletSmashed()
     amuletSmashed = true
     Crutch.InfoPanel.StopCount(PANEL_PORTAL_INDEX)
 end
+-- Crutch.OnAmuletSmashed = OnAmuletSmashed
 
 
 ---------------------------------------------------------------------

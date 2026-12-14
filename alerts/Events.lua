@@ -514,12 +514,13 @@ local function OnCombatEventOthers(_, result, isError, abilityName, _, _, source
 
     if (Crutch.savedOptions.general.showGeneralAlerts) then
         if (Crutch.useCoreV2) then
-            Crutch.Core.DisplayGeneralAlert(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false) -- TODO: preventOverwrite?
+            Crutch.Core.DisplayGeneralAlert(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, false)
         else
             Crutch.DisplayNotification(abilityId, FormatAbilityName(abilityId) .. targetName, hitValue, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result)
         end
     end
 end
+-- Crutch.OnCombatEventOthers = OnCombatEventOthers
 
 local othersCurrentlyRegistered = {}
 

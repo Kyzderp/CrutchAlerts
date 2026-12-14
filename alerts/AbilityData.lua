@@ -301,6 +301,8 @@ Crutch.others = {
         -- [104036] = true, -- Welkynar's Light (synergized with spear)
         -- [103980] = true, -- Grant Malevolent Core
         -- [104047] = true, -- Shadow Piercer Exit
+        [104108] = true, -- Grant Wind of Welk
+        [104238] = true, -- DarkDet Orb Apply Fx
     },
 
     -- Dreadsail Reef

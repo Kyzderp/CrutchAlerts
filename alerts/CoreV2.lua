@@ -214,8 +214,9 @@ local function PlaySoundIfApplicable(dingInIA)
     end
 end
 
--- preventOverwrite might be used by Roaring Flare and Bahsei portal, but could probably just specify that from format?
-local function DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
+------------------
+-- @param priority - if true, this alert will take precedence over others of the same key. This applies to existing alerts and future alerts, as long as this one is still active
+local function DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, priority)
     -- Check for special format
     local customTime, customColor, hideTimer, alertType, resultFilter, dingInIA, customText = Crutch.GetFormatInfo(abilityId)
     if (customText) then
@@ -246,8 +247,8 @@ local function DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceU
     end
 
     -- Normally, we overwrite existing casts of the same ability, if the source is the same. But source
-    -- can sometimes be unknown (0), or it's multiple projectiles, etc. If preventOverwrite is specified,
-    -- do nothing. If "always display" is specified, make a new alert line.
+    -- can sometimes be unknown (0), or it's multiple projectiles, etc. If "always display" is specified,
+    -- make a new alert line.
     local existing
     for key, data in pairs(alerts) do
         if (data.sourceUnitId == sourceUnitId and data.abilityId == abilityId) then
@@ -255,8 +256,8 @@ local function DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceU
             break
         end
     end
-    if (preventOverwrite and existing) then return end
-    if (alertType == 2 and existing) then return end -- preventOverwrite
+    if (existing and existing.priority) then return end -- if existing one is priority, don't overwrite
+    if (alertType == 2 and existing) then return end -- if existing and this alert has preventOverwrite
     if (alertType == 3 and existing) then -- always display (multiple)
         alertKey = alertKey .. "I"
     end
@@ -273,6 +274,7 @@ local function DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceU
     data.sourceUnitId = sourceUnitId
     data.targetUnitId = targetUnitId
     data.endTime = GetGameTimeMilliseconds() + timer
+    data.priority = priority
 
     if (not data.control) then
         local control, controlKey = CreateAlertControl()
@@ -351,7 +353,7 @@ function Core.DisplayEffectAlert(unitTag, abilityId, textLabel, timer, unitId)
         0, -- targetName,
         0, -- targetType,
         0, -- result,
-        false -- preventOverwrite
+        false -- priority
         )
     return alertKey
 end
@@ -370,14 +372,14 @@ function Core.DisplayChannelAlert(abilityId, timer, sourceUnitId, sourceName, so
         targetName,
         targetType,
         result,
-        false -- preventOverwrite
+        false -- priority
         )
     return alertKey
 end
 
-function Core.DisplayGeneralAlert(abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
+function Core.DisplayGeneralAlert(abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, priority)
     local alertKey = GetGeneralKey(sourceUnitId, abilityId, targetUnitId)
-    DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, preventOverwrite)
+    DisplayAlertCommon(alertKey, abilityId, textLabel, timer, sourceUnitId, sourceName, sourceType, targetUnitId, targetName, targetType, result, priority)
     return alertKey -- TODO: do something with return value?
 end
 
