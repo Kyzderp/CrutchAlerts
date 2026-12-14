@@ -94,6 +94,26 @@ local prominentData = {
                 default = true,
             },
         },
+        -- Grant Wind of Welk (elevator)
+        [104108] = {
+            event = EVENT_COMBAT_EVENT,
+            filters = {
+                [REGISTER_FILTER_COMBAT_RESULT] = EFFECT_GAINED_DURATION,
+                filterFunction = function() return GetCurrentZoneDungeonDifficulty() == DUNGEON_DIFFICULTY_VETERAN end,
+            },
+            text = "JUMP",
+            color = {1, 1, 0.2},
+            slot = 2,
+            playSound = true,
+            millis = 1000,
+            settings = {
+                name = "prominentWindOfWelk",
+                title = "Alert Dark Detonation",
+                description = "Shows a prominent alert for Dark Detonation / elevators spawning in Z'Maja portal, only on veteran difficulty",
+                checkOldForDefault = false,
+                default = false,
+            },
+        },
     },
 
     -----------------
