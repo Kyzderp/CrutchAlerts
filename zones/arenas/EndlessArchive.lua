@@ -315,9 +315,11 @@ function Crutch.RegisterEndlessArchive()
         Crutch.RegisterForCombatEvent("Puzzle", OnPuzzleSolution, ACTION_RESULT_EFFECT_GAINED_DURATION)
     end
 
-    if (Crutch.savedOptions.experimental) then
+    if (Crutch.savedOptions.endlessArchive.printBuffs) then
         EVENT_MANAGER:RegisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED, OnBuffUpdated)
+    end
 
+    if (Crutch.savedOptions.experimental) then
         Crutch.RegisterBossChangedListener("CrutchIABossCreated", OnBossChanged)
 
         Crutch.RegisterForCombatEvent("IAMeteorScaling", OnScalingGained, ACTION_RESULT_EFFECT_GAINED, SCALING_ID)

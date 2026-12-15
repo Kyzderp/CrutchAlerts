@@ -3392,6 +3392,18 @@ function Crutch:CreateSettingsMenu()
                 },
                 {
                     type = "checkbox",
+                    name = "Print verses and visions",
+                    tooltip = "Prints a message in chat when you obtain a verse or vision buff. This can be spammy when reentering the arena or interacting with the quests",
+                    default = false,
+                    getFunc = function() return Crutch.savedOptions.endlessArchive.printBuffs end,
+                    setFunc = function(value)
+                        Crutch.savedOptions.endlessArchive.printBuffs = value
+                        Crutch.OnPlayerActivated()
+                    end,
+                    width = "full",
+                },
+                {
+                    type = "checkbox",
                     name = "Print puzzle solution",
                     tooltip = "In the Corridor Puzzle room, when you get close to a switch, prints to chat the solution, if known, numbered from left to right. Works only for highest difficulty",
                     default = true,

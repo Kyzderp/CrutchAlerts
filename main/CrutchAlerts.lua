@@ -400,6 +400,7 @@ local defaultOptions = {
         dingDangerous = true,
         potionIcon = true,
         printPuzzleSolution = true,
+        printBuffs = false,
     },
     vateshran = {
         showMissedAdds = false,
