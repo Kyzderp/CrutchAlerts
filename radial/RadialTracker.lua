@@ -19,6 +19,7 @@ local function GetFreeIndex()
 end
 
 local function SetColor(index, r, g, b)
+    if (not cooldowns[index]) then return end
     r = r or 1
     g = g or 0
     b = b or 0
@@ -67,6 +68,13 @@ local function DoCooldown(duration, texture, r, g, b)
     return index
 end
 R.DoCooldown = DoCooldown
+
+function R.RemoveCooldown(index)
+    if (not cooldowns[index]) then return end
+    Crutch.UnregisterUpdateListener("Radial" .. index)
+    controlPool:ReleaseObject(cooldowns[index].key)
+    cooldowns[index] = nil
+end
 
 
 ---------------------------------------------------------------------

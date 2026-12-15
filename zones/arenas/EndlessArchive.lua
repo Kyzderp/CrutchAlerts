@@ -17,8 +17,18 @@ local function UpdateMeteorColor(unitId, hasCowardice)
     local index = meteorRadials[unitId]
     if (not index) then return end
 
-    Crutch.dbgOther(zo_strformat("setting <<1>> has cowardice <<2>>", index, hasCowardice))
+    Crutch.dbgOther(zo_strformat("setting <<1>> has cowardice <<2>>", index, hasCowardice and "true" or "false"))
     Crutch.Radial.SetColor(index, hasCowardice and 0 or 1, hasCowardice and 1 or 0, 0)
+end
+
+local function OnMeteorDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
+    local index = meteorRadials[targetUnitId]
+    if (not index) then return end
+
+    Crutch.dbgOther(zo_strformat("meteor <<1>> index <<2>> died", targetUnitId, index))
+    Crutch.Radial.RemoveCooldown(index)
+
+    -- TODO: interrupt luminous eruption alert too?
 end
 
 
@@ -311,6 +321,7 @@ function Crutch.RegisterEndlessArchive()
         Crutch.RegisterBossChangedListener("CrutchIABossCreated", OnBossChanged)
 
         Crutch.RegisterForCombatEvent("IAMeteorScaling", OnScalingGained, ACTION_RESULT_EFFECT_GAINED, SCALING_ID)
+        Crutch.RegisterForCombatEvent("IAMeteorDied", OnMeteorDied, ACTION_RESULT_DIED) -- TODO: filter unit type?
     end
 
     -- Interrupt Seeking Spheres (Tho'at Shard)
@@ -329,6 +340,7 @@ function Crutch.UnregisterEndlessArchive()
     EVENT_MANAGER:UnregisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED)
     EVENT_MANAGER:UnregisterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED)
     Crutch.UnregisterForCombatEvent("IAMeteorScaling")
+    Crutch.UnregisterForCombatEvent("IAMeteorDied")
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Endless Archive")
 end
