@@ -1931,6 +1931,40 @@ function Crutch.CreateConsoleContentSettingsMenu()
             end,
         },
         {
+            type = LibHarvensAddonSettings.ST_SLIDER,
+            label = "Meteor timer position X",
+            tooltip = "The horizontal position of the meteor timers",
+            min = - GuiRoot:GetWidth() / 2,
+            max = GuiRoot:GetWidth() / 2,
+            step = GuiRoot:GetWidth() / 64,
+            default = Crutch.defaultOptions.radialDisplay.x,
+            getFunction = function() return Crutch.savedOptions.radialDisplay.x end,
+            setFunction = function(value)
+                Crutch.savedOptions.radialDisplay.x = value
+                CrutchAlertsRadialContainer:ClearAnchors()
+                CrutchAlertsRadialContainer:SetAnchor(CENTER, GuiRoot, CENTER, Crutch.savedOptions.radialDisplay.x, Crutch.savedOptions.radialDisplay.y)
+                Crutch.UnlockUI(true)
+            end,
+            disable = function() return not Crutch.savedOptions.endlessArchive.showMeteorRadial end,
+        },
+        {
+            type = LibHarvensAddonSettings.ST_SLIDER,
+            label = "Meteor timer position Y",
+            tooltip = "The vertical position of the meteor timers",
+            min = - GuiRoot:GetHeight() / 2,
+            max = GuiRoot:GetHeight() / 2,
+            step = GuiRoot:GetHeight() / 64,
+            default = Crutch.defaultOptions.radialDisplay.y,
+            getFunction = function() return Crutch.savedOptions.radialDisplay.y end,
+            setFunction = function(value)
+                Crutch.savedOptions.radialDisplay.y = value
+                CrutchAlertsRadialContainer:ClearAnchors()
+                CrutchAlertsRadialContainer:SetAnchor(CENTER, GuiRoot, CENTER, Crutch.savedOptions.radialDisplay.x, Crutch.savedOptions.radialDisplay.y)
+                Crutch.UnlockUI(true)
+            end,
+            disable = function() return not Crutch.savedOptions.endlessArchive.showMeteorRadial end,
+        },
+        {
             type = LibHarvensAddonSettings.ST_CHECKBOX,
             label = "Play sound for Uppercut / Power Bash",
             tooltip = "Plays a ding sound when you are targeted by an Uppercut from 2-hander enemies or Power Bash from sword-n-board enemies, e.g. Ascendant Vanguard, Dro-m'Athra Sentinel, etc. Requires \"Begin\" casts on",

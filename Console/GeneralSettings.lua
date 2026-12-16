@@ -63,6 +63,11 @@ local function UnlockUI(value)
     if (showMin or showObnoxious) then
         Crutch.ShowCCProgressAll(85214, ACTION_RESULT_STUNNED, 10000, "Kimbrudhil the Songbird")
     end
+
+    CrutchAlertsRadialContainer:SetHidden(not value)
+    if (value) then
+        Crutch.Radial.DoCooldown(10000, GetAbilityIcon(211976))
+    end
 end
 Crutch.UnlockUI = UnlockUI
 
