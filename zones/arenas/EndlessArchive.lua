@@ -282,6 +282,25 @@ local function OnBuffUpdated(_, buffType, abilityId, stackCount)
     Crutch.msg(zo_strformat("Obtained <<1>>: |t100%:100%:<<2>>|t|r |cFFFFFF<<C:3>>|r |cAAAAAAx<<4>> (<<5>>)", type, GetAbilityIcon(abilityId), GetAbilityName(abilityId), stackCount, abilityId))
 end
 
+
+---------------------------------------------------------------------
+-- Marauder encountered
+---------------------------------------------------------------------
+local MARAUDER_PANEL_INDEX = 5
+local function UpdateMarauderPanel()
+    local lastMarauder = Crutch.savedOptions.endlessArchive.lastMarauder
+    if (not lastMarauder) then
+        Crutch.InfoPanel.RemoveLine(MARAUDER_PANEL_INDEX)
+    else
+        local currentArc = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_ARC)
+        local color = "3bdb5e"
+        if (currentArc > lastMarauder[1]) then
+            color = "d63a3a"
+        end
+        Crutch.InfoPanel.SetLine(MARAUDER_PANEL_INDEX, string.format("|c%sLast Marauder: %d-%d-%d", color, lastMarauder[1], lastMarauder[2], lastMarauder[3]), 0.7)
+    end
+end
+
 local function OnBossChanged()
     if (not DoesUnitExist("boss1")) then return end
     local stage = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_STAGE)
@@ -289,7 +308,14 @@ local function OnBossChanged()
         local arc = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_ARC)
         local cycle = GetEndlessDungeonCounterValue(ENDLESS_DUNGEON_COUNTER_TYPE_CYCLE)
         Crutch.msg(zo_strformat("Encountered |cFF00FF<<C:1>>|r |cAAAAAAat <<2>>-<<3>>-<<4>>", GetUnitName("boss1"), arc, cycle, stage))
+        Crutch.savedOptions.endlessArchive.lastMarauder = {arc, cycle, stage}
+        UpdateMarauderPanel()
     end
+end
+
+local function ResetLastMarauder()
+    Crutch.savedOptions.endlessArchive.lastMarauder = nil
+    UpdateMarauderPanel()
 end
 
 
@@ -321,6 +347,9 @@ function Crutch.RegisterEndlessArchive()
 
     if (Crutch.savedOptions.experimental) then
         Crutch.RegisterBossChangedListener("CrutchIABossCreated", OnBossChanged)
+        EVENT_MANAGER:RegisterForEvent("CrutchIAStarted", EVENT_ENDLESS_DUNGEON_STARTED, ResetLastMarauder)
+        EVENT_MANAGER:RegisterForEvent("CrutchIAEnded", EVENT_ENDLESS_DUNGEON_COMPLETED, ResetLastMarauder)
+        UpdateMarauderPanel()
 
         Crutch.RegisterForCombatEvent("IAMeteorScaling", OnScalingGained, ACTION_RESULT_EFFECT_GAINED, SCALING_ID)
         Crutch.RegisterForCombatEvent("IAMeteorDied", OnMeteorDied, ACTION_RESULT_DIED) -- TODO: filter unit type?
@@ -333,7 +362,7 @@ function Crutch.RegisterEndlessArchive()
 end
 
 function Crutch.UnregisterEndlessArchive()
-    EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EACombatState", EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
+    EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EACombatState", EVENT_PLAYER_COMBAT_STATE)
     Crutch.UnregisterForEffectChanged("IAMajorCowardice")
     EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EAReticle", EVENT_RETICLE_TARGET_CHANGED)
     Crutch.UnregisterForCombatEvent("IAElixir")
@@ -341,8 +370,12 @@ function Crutch.UnregisterEndlessArchive()
     Crutch.UnregisterForCombatEvent("SeekingSpheresFaded")
     EVENT_MANAGER:UnregisterForEvent("CrutchIABuffUpdated", EVENT_ENDLESS_DUNGEON_BUFF_STACK_COUNT_UPDATED)
     EVENT_MANAGER:UnregisterForEvent("CrutchIABossCreated", EVENT_UNIT_CREATED)
+    EVENT_MANAGER:UnregisterForEvent("CrutchIAStarted", EVENT_ENDLESS_DUNGEON_STARTED)
+    EVENT_MANAGER:UnregisterForEvent("CrutchIAEnded", EVENT_ENDLESS_DUNGEON_COMPLETED)
     Crutch.UnregisterForCombatEvent("IAMeteorScaling")
     Crutch.UnregisterForCombatEvent("IAMeteorDied")
+
+    Crutch.InfoPanel.RemoveLine(MARAUDER_PANEL_INDEX)
 
     Crutch.dbgOther("|c88FFFF[CT]|r Unregistered Endless Archive")
 end
