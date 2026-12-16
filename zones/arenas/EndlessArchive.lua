@@ -13,12 +13,22 @@ local function OnScalingGained(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targ
     Crutch.dbgOther(zo_strformat("meteor scaling <<1>> on index <<2>>", targetUnitId, index))
 end
 
-local function UpdateMeteorColor(unitId, hasCowardice)
+local function UpdateMeteorColor(unitId)
     local index = meteorRadials[unitId]
     if (not index) then return end
 
-    Crutch.dbgOther(zo_strformat("setting <<1>> has cowardice <<2>>", index, hasCowardice and "true" or "false"))
-    Crutch.Radial.SetColor(index, hasCowardice and 0 or 1, hasCowardice and 1 or 0, 0)
+    local hasMajor = Crutch.majorCowardiceUnitIds[unitId]
+    local hasMinor = Crutch.minorCowardiceUnitIds[unitId]
+    local r, g, b = 0, 0, 0
+    if (hasMajor and hasMinor) then
+        r, g, b = 0, 1, 1
+    elseif (hasMajor) then
+        r, g, b = 0, 1, 0
+    elseif (hasMinor) then
+        r, g, b = 1, 1, 0
+    end
+
+    Crutch.Radial.SetColor(index, r, g, b)
 end
 
 local function OnMeteorDied(_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, targetUnitId)
@@ -36,6 +46,7 @@ end
 -- Track Major Cowardice to decide whether to display prominent alert
 ---------------------------------------------------------------------
 Crutch.majorCowardiceUnitIds = {}
+Crutch.minorCowardiceUnitIds = {}
 
 local function OnMajorCowardice(_, changeType, _, _, _, _, _, _, _, _, _, _, _, unitName, unitId)
     if (changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED) then
@@ -44,6 +55,17 @@ local function OnMajorCowardice(_, changeType, _, _, _, _, _, _, _, _, _, _, _, 
         UpdateMeteorColor(unitId, true)
     elseif (changeType == EFFECT_RESULT_FADED) then
         Crutch.majorCowardiceUnitIds[unitId] = nil
+        UpdateMeteorColor(unitId, false)
+    end
+end
+
+local function OnMinorCowardice(_, changeType, _, _, _, _, _, _, _, _, _, _, _, unitName, unitId)
+    if (changeType == EFFECT_RESULT_GAINED or changeType == EFFECT_RESULT_UPDATED) then
+        Crutch.minorCowardiceUnitIds[unitId] = true
+        Crutch.dbgSpam(zo_strformat("|c00FF00<<1>> (<<2>>) got minor cowardice|r", unitName, unitId))
+        UpdateMeteorColor(unitId, true)
+    elseif (changeType == EFFECT_RESULT_FADED) then
+        Crutch.minorCowardiceUnitIds[unitId] = nil
         UpdateMeteorColor(unitId, false)
     end
 end
@@ -167,6 +189,7 @@ local function OnCombatStateChanged(_, inCombat)
         usedMarkers = {}
         Crutch.dbgSpam("Cleared usedMarkers")
         Crutch.majorCowardiceUnitIds = {}
+        Crutch.minorCowardiceUnitIds = {}
     end
 end
 
@@ -328,6 +351,7 @@ function Crutch.RegisterEndlessArchive()
     EVENT_MANAGER:RegisterForEvent(Crutch.name .. "EACombatState", EVENT_PLAYER_COMBAT_STATE, OnCombatStateChanged)
 
     Crutch.RegisterForEffectChanged("IAMajorCowardice", OnMajorCowardice, 147643)
+    Crutch.RegisterForEffectChanged("IAMinorCowardice", OnMinorCowardice, 79867)
 
     if (Crutch.savedOptions.endlessArchive.markFabled or Crutch.savedOptions.endlessArchive.markNegate) then
         EVENT_MANAGER:RegisterForEvent(Crutch.name .. "EAReticle", EVENT_RETICLE_TARGET_CHANGED, OnReticleChanged)
@@ -350,7 +374,9 @@ function Crutch.RegisterEndlessArchive()
         EVENT_MANAGER:RegisterForEvent("CrutchIAStarted", EVENT_ENDLESS_DUNGEON_STARTED, ResetLastMarauder)
         EVENT_MANAGER:RegisterForEvent("CrutchIAEnded", EVENT_ENDLESS_DUNGEON_COMPLETED, ResetLastMarauder)
         UpdateMarauderPanel()
+    end
 
+    if (Crutch.savedOptions.endlessArchive.showMeteorRadial) then
         Crutch.RegisterForCombatEvent("IAMeteorScaling", OnScalingGained, ACTION_RESULT_EFFECT_GAINED, SCALING_ID)
         Crutch.RegisterForCombatEvent("IAMeteorDied", OnMeteorDied, ACTION_RESULT_DIED) -- TODO: filter unit type?
     end
@@ -364,6 +390,7 @@ end
 function Crutch.UnregisterEndlessArchive()
     EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EACombatState", EVENT_PLAYER_COMBAT_STATE)
     Crutch.UnregisterForEffectChanged("IAMajorCowardice")
+    Crutch.UnregisterForEffectChanged("IAMinorCowardice")
     EVENT_MANAGER:UnregisterForEvent(Crutch.name .. "EAReticle", EVENT_RETICLE_TARGET_CHANGED)
     Crutch.UnregisterForCombatEvent("IAElixir")
     Crutch.UnregisterForCombatEvent("Puzzle")

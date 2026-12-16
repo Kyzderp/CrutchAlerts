@@ -3365,6 +3365,19 @@ function Crutch:CreateSettingsMenu()
                     getFunc = function() return Crutch.savedOptions.endlessArchive.potionIcon end,
                     setFunc = function(value)
                         Crutch.savedOptions.endlessArchive.potionIcon = value
+                        Crutch.OnPlayerActivated()
+                    end,
+                    width = "full",
+                },
+                {
+                    type = "checkbox",
+                    name = "Show meteor timer",
+                    tooltip = "When a Fabled Mystic spawns a Meteor, shows a radial timer for when it would explode, colored according to the debuffs on it: |cFF0000None|r, |cFFFF00Minor Cowardice|r, |c00FF00Major Cowardice|r, |c00FFFFMajor + Minor Cowardice|r",
+                    default = true,
+                    getFunc = function() return Crutch.savedOptions.endlessArchive.showMeteorRadial end,
+                    setFunc = function(value)
+                        Crutch.savedOptions.endlessArchive.showMeteorRadial = value
+                        Crutch.OnPlayerActivated()
                     end,
                     width = "full",
                 },

@@ -401,6 +401,7 @@ local defaultOptions = {
         potionIcon = true,
         printPuzzleSolution = true,
         printBuffs = false,
+        showMeteorRadial = true,
     },
     vateshran = {
         showMissedAdds = false,
