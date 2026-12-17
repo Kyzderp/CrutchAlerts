@@ -285,15 +285,9 @@ function Crutch.RegisterEffects(zoneId)
                     end
                 end
 
-                Crutch.dbgSpam(zo_strformat("|cFF5555<<1>>: <<2>> (<<3>>) on <<4>> (<<5>>) for <<6>> (<<7>> to <<8>>)",
-                    effectResults[changeType],
-                    GetAbilityName(abilityId),
-                    abilityId,
-                    GetUnitDisplayName(unitTag),
-                    unitTag,
-                    (endTime - beginTime) * 1000,
-                    beginTime,
-                    endTime))
+                Crutch.dbgSpam(
+                    zo_strformat("|cFF5555<<1>>: <<2>> (<<3>>) on <<4>> ", effectResults[changeType], GetAbilityName(abilityId), abilityId, GetUnitDisplayName(unitTag))
+                    .. zo_strformat("(<<5>>) for <<6>> (<<7>> to <<8>>)", unitTag, (endTime - beginTime) * 1000, beginTime, endTime))
 
                 OnEffectChanged(changeType, unitTag, unitId, beginTime, endTime, abilityId, abilityData)
             end

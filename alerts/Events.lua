@@ -264,6 +264,8 @@ local interruptedResults = {
 }
 
 local function OnInterrupted(_, result, isError, abilityName, _, _, sourceName, sourceType, targetName, targetType, hitValue, _, _, _, sourceUnitId, targetUnitId, abilityId, _)
+    if (targetUnitId == 0) then return end
+
     -- Spammy debug
     if (Crutch.savedOptions.debugChatSpam
         and (abilityId == 103531 or abilityId == 110431) -- Roaring Flare

@@ -427,6 +427,7 @@ local dungeonThresholds = {
         [30] = "Add", -- TODO he heals to 40% so this overlaps
         [20] = "Behemoth Phase", -- TODO he heals to 40% so this overlaps
         [10] = "Add",
+        -- TODO: 37 for after-heal add?
     },
 
 -- Castle Thorn
